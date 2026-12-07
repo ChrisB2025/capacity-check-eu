@@ -1,0 +1,229 @@
+# European schemes and EU precedents, set beside the modeller's figures and
+# never used in a sum (engine/jg/evidence.py). Researched 7 December 2026.
+# status: confirmed when every figure was read on a cited source;
+# unconfirmed when any was not (the entry says which). verified: false until
+# a second person has checked the whole file.
+# Plain British English, no en or em dashes.
+as_of: 2026-12-07
+verified: false
+
+schemes:
+  - key: tzcld
+    name: Territoires zéro chômeur de longue durée (TZCLD)
+    country: FR
+    country_name: France
+    years: 2016 to date; made permanent by Loi n° 2026-1104 of 30 November 2026
+    scale: 3,813 employees in 2025 (on average 29 hours a week) in about 90 local employers (EBE), 83 territories
+    cost: >-
+      Public funding of about EUR 28,000 per full-time job a year in 2023
+      (Cour des comptes). The evaluation committee puts the gross subsidy at
+      EUR 26,600 per full-time job, of which EUR 12,900 to 15,300 comes back
+      in benefits not paid and extra tax and contributions: a net cost of EUR
+      11,300 to 13,700 (40 to 50% of gross), plus a one-off EUR 6,200 seed
+      grant.
+    finding: >-
+      Employment of participants up 74 points over two years (largely by
+      design), with lasting gains in job quality, income and social ties and
+      no effect on other residents' jobs or pay. The committee calls the cost
+      "far from" the budget neutrality first promised.
+    lesson: >-
+      The net cost per full-time job, after benefits and tax come back, is
+      the figure to set beside this modeller's net cost per place in France.
+    status: confirmed
+    sources:
+      - name: Comité scientifique TZCLD, Vers une garantie d'emploi ? (press conference slides)
+        url: https://www.strategie-plan.gouv.fr/files/files/Publications/2025/2025-09-22%20-%20Rapport%20TZCLD/TZCLD%20-%20conf%C3%A9rence%20de%20presse%20-%2023%20septembre_VFF.pdf
+        date: 23 September 2025
+      - name: Cour des comptes, L'expérimentation Territoire zéro chômeur de longue durée (press release)
+        url: https://www.ccomptes.fr/sites/default/files/2025-06/20250620-communique-Experimentation-territoire-zero-chomeur-de-longue-duree.pdf
+        date: 20 June 2025
+      - name: Sénat, rapport n° 700 (2025-2026)
+        url: https://www.senat.fr/rap/l25-700/l25-700_mono.html
+        date: 3 June 2026
+      - name: Banque des Territoires (Localtis), the law making the scheme permanent
+        url: https://www.banquedesterritoires.fr/territoires-zero-chomeur-de-longue-duree-la-loi-perennisant-le-dispositif-ete-promulguee
+        date: 2 December 2026
+
+  - key: marienthal
+    name: Marienthal job guarantee (MAGMA, Gramatneusiedl)
+    country: AT
+    country_name: Austria
+    years: October 2020 to March 2024
+    scale: 107 participants in all, in a town of about 3,000; a randomised first cohort of 62
+    cost: >-
+      EUR 29,841 a year per participant spent by the public employment
+      service (AMS), of which EUR 19,155 is participants' labour cost; about
+      the same as a year of unemployment benefit. Net of benefits saved,
+      the enterprise's revenue and extra tax, the 2026 evaluation finds a net
+      public cost of EUR 237 a month per participant (about EUR 2,800 a
+      year), falling to EUR 41 a month in the second half of the scheme.
+    finding: >-
+      Long-term unemployment in the town nearly eliminated, no harm to other
+      jobs, large gains in time structure, social contact, purpose and
+      recognition, 555 more days of employment per participant (17% more
+      unsubsidised employment). No effect on physical health.
+    lesson: >-
+      The near-zero net cost comes from counting what a year of
+      unemployment already costs, the same logic as this modeller's net cost.
+    status: confirmed
+    sources:
+      - name: Kasy and Lehner, Employing the unemployed of Marienthal (IZA DP 16088)
+        url: https://docs.iza.org/dp16088.pdf
+        date: April 2023
+      - name: Kasy and Lehner, revised evaluation
+        url: https://maxkasy.github.io/home/files/papers/Jobguarantee_marienthal.pdf
+        date: 15 February 2026
+      - name: Oxford INET, Marienthal job guarantee policy briefing
+        url: https://oms-inet.files.svdcdn.com/production/files/Marienthal-job-guarantee-policy-briefing-FINAL-Sept-23.pdf
+        date: September 2023
+
+  - key: teilhabe_16i
+    name: Teilhabe am Arbeitsmarkt (section 16i SGB II)
+    country: DE
+    country_name: Germany
+    years: 2019 to date (made permanent)
+    scale: 86,400 starts from January 2019 to September 2023; about 42,700 in post on average in 2021
+    cost: >-
+      About EUR 734 million in 2021 including benefits transferred to job
+      centres, about EUR 17,200 per participant a year (derived), gross of
+      benefit savings. Wages are fully subsidised for two years, for up to
+      five, for people on benefits six of the last seven years.
+    finding: >-
+      Reaches those furthest from work, raises social participation and
+      employability, with no deadweight or substitution found. Moves into
+      unsubsidised jobs could not yet be measured.
+    status: confirmed
+    sources:
+      - name: IAB-Forschungsbericht 4/2024, Evaluation des Teilhabechancengesetzes, Abschlussbericht
+        url: https://doku.iab.de/forschungsbericht/2024/fb0424.pdf
+        date: 2024
+
+  - key: berlin_sge
+    name: Solidarisches Grundeinkommen, Berlin
+    country: DE
+    country_name: Germany (Berlin)
+    years: end of 2019 to December 2025, five-year contracts
+    scale: 1,076 contracts, never more than 1,000 at once; paid the Berlin minimum wage (EUR 13 an hour) or the collective rate
+    cost: >-
+      Not confirmed: the Commission's study gives three totals (EUR 100, 167
+      and 176 million) and no figure per participant.
+    finding: >-
+      At the end, 97 had an insured job with an outside employer, 224 with
+      the scheme employer, 326 continued under a Berlin guarantee and 212
+      were unemployed. The final evaluation is not yet published.
+    status: unconfirmed
+    sources:
+      - name: Senatsverwaltung Berlin, SGE in Zahlen und Daten
+        url: https://www.berlin.de/sen/arbeit/beschaeftigung/solidarisches-grundeinkommen/sge-in-zahlen-und-daten/
+      - name: Abgeordnetenhaus Berlin, Drucksache 19/24499
+        url: https://pardok.parlament-berlin.de/starweb/adis/citat/VT/19/SchrAnfr/S19-24499.pdf
+        date: 15 December 2025
+
+  - key: wallonia_territoires
+    name: TerritoiR'ES (formerly Territoires zéro chômeur), Wallonia
+    country: BE
+    country_name: Belgium (Wallonia)
+    years: 2022 to 2026
+    scale: 17 projects selected; five ended in September 2025 with about 120 jobs created by then
+    cost: >-
+      Budget EUR 104 million, half ESF+ and half Wallonia; planned cost about
+      EUR 36,000 to 38,000 per participant a year (Commission study), under
+      spent.
+    finding: >-
+      Slow to create jobs: fewer than five in five territories when the
+      government ended them. Status after 2026 not confirmed.
+    lesson: >-
+      Local schemes need time and steady funding to build up places.
+    status: unconfirmed
+    sources:
+      - name: Cabinet of Minister Coppieters, Territoires zéro chômeur devient TerritoiR'ES
+        url: https://coppieters.wallonie.be/home/communiques-de-presse/presses/territoires-zero-chomeur-devient-territoir'es-pour-territoires-de-reparation-par-l'economie-sociale-tres.html
+        date: 18 December 2024
+      - name: La Libre, the Walloon government ends five zero-unemployment projects
+        url: https://www.lalibre.be/dernieres-depeches/2025/09/25/le-gouvernement-wallon-met-fin-a-cinq-projets-zero-chomeur-et-realloue-les-moyens-2KVVLZENWFEWHNPZY44Z56J67M/
+        date: 25 September 2025
+
+  - key: hungary_public_works
+    name: Public works scheme (közfoglalkoztatás)
+    country: HU
+    country_name: Hungary
+    years: 2011 to date
+    scale: 223,500 on average in 2016 at the peak; 676,000 people took part from 2011 to 2019
+    cost: >-
+      HUF 267.6 billion from the central budget in 2016, about 0.7% of GDP.
+      Pay fell from 78% of the minimum wage (unskilled) in 2011 to 55% in
+      2019.
+    finding: >-
+      Six months after leaving, 13% of participants were in an open-market
+      job and 34% back in public works (2011 to 2012 exits). A trap rather
+      than a bridge.
+    lesson: >-
+      What a Job Guarantee is not: pay below the minimum wage, work as a
+      condition of benefit, and few moves on. This modeller's places pay at
+      least the minimum wage and are voluntary.
+    status: confirmed
+    sources:
+      - name: Szabó, Characteristics of public workers (MNB Occasional Papers 145)
+        url: https://www.mnb.hu/letoltes/mnb-op-145-final.pdf
+        date: May 2022
+      - name: Cseres-Gergely and Molnár, in The Hungarian Labour Market 2015, In Focus Public Works
+        url: https://kti.krtk.hu/file/download/HLM2015/TheHungarianLabourMarket_2015_onefile.pdf
+        date: 2015
+      - name: Ministry of Interior, Public Employment Yearbook 2011 to 2016
+        url: https://kozfoglalkoztatas.kormany.hu/download/2/fa/c2000/Public%20Employment%20Yearbook%202011-2016.pdf
+
+precedents:
+  - key: sure
+    name: SURE, EU loans for short-time work schemes
+    country: EU
+    country_name: European Union
+    years: 2020 to 2022
+    scale: EUR 98.4 billion lent to 19 member states, all disbursed; about 31.5 million people and 2.5 million firms covered in 2020
+    finding: >-
+      The EU borrowed on its own name to keep people in work across member
+      states within months of the pandemic. EUR 98.4 billion is close to
+      this modeller's gross cost of one year at low uptake (2025, minimum
+      wage).
+    status: unconfirmed
+    note: The coverage figures were seen in excerpts of the final report, not in the report itself.
+    sources:
+      - name: European Commission, SURE
+        url: https://economy-finance.ec.europa.eu/eu-financial-assistance/sure_en
+      - name: European Commission, SURE final bi-annual report, COM(2023) 291
+        url: https://economy-finance.ec.europa.eu/document/download/f6ac72fb-92cb-40a9-bde8-0895ed341257_en?filename=COM_2023_291_1_en.pdf
+        date: 2 June 2023
+
+  - key: commission_study
+    name: Towards zero long-term unemployment in the EU (Commission study)
+    country: EU
+    country_name: European Union
+    years: published 6 March 2024
+    scale: five schemes compared (Marienthal, TZCLD in France and Belgium, Berlin, Groningen), 50 to 3,600 participants each
+    cost: Typically EUR 22,000 to 32,000 per participant a year
+    finding: >-
+      Most participants are aged 45 to 60. The schemes differ in pay,
+      eligibility and who employs, but all treat paid work as the route out
+      of long-term unemployment.
+    status: confirmed
+    sources:
+      - name: Markowitsch and Scharle, for the ESF+ Community of Practice
+        url: https://european-social-fund-plus.ec.europa.eu/en/publications/study-job-guarantees-initiatives-europe
+        date: 6 March 2024
+
+  - key: esf_ltu_call
+    name: ESF+ Social Innovation call on long-term unemployment (ESF-SI-2024-LTU-01)
+    country: EU
+    country_name: European Union
+    years: grants from 2025, 36 months each
+    scale: ten projects, EUR 23.2 million, in Ireland, Greece, Poland, Italy, Spain, Belgium, Germany and Austria
+    finding: >-
+      The EU now funds pilots built on Marienthal, TZCLD and Berlin,
+      including BRIDGES (Berlin Senate with Vienna, Bologna and Dublin) and
+      RuralRevive (12-month guaranteed jobs).
+    status: confirmed
+    sources:
+      - name: Social Innovation+, call ESF-SI-2024-LTU-01
+        url: https://socialinnovationplus.eu/call/esf-si-2024-ltu-01/
+      - name: List of signed grant agreements
+        url: https://socialinnovationplus.eu/app/uploads/2026/03/List-of-signed-10-LTU-GAs.pdf
+        date: 26 March 2026

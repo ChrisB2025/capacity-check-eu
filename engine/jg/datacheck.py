@@ -85,6 +85,13 @@ CHECKS = [
         "OECD net replacement rate, 24 months",
         {"income_prev": "AW67", "soc_ass_benefit": "YES", "month": 24},
     ),
+    ("gov_10dd_edpt1", "Government debt", {"na_item": "GD", "unit": "PC_GDP"}),
+    ("ameco", "NAWRU (AMECO)", {"series": "nawru"}),
+    (
+        "ilc_li01",
+        "Poverty line, single adult",
+        {"statinfo": "MED_EI", "hhcomp": "A1", "unit": "EUR"},
+    ),
 ]
 
 

@@ -1,0 +1,86 @@
+# Hand-kept facts about the EU fiscal rules, read by engine/jg/fiscal.py.
+# Each block names its source and the date it was last checked. verified:
+# false until a second person has checked the entries against the sources.
+# Plain British English, no en or em dashes (tests/test_jg.py checks).
+as_of: 2026-12-07
+verified: false
+
+reference_values:
+  deficit_pct_gdp: 3
+  debt_pct_gdp: 60
+  source:
+    name: Protocol (No 12) on the excessive deficit procedure, Article 1
+    url: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:12016E/PRO/12
+
+net_expenditure:
+  source:
+    name: Regulation (EU) 2024/1263, Article 2(2) (definition of net expenditure)
+    url: https://eur-lex.europa.eu/eli/reg/2024/1263/oj
+
+# States under an excessive deficit procedure, with the date the Council
+# decided a deficit was excessive.
+edp:
+  checked: 2026-12-07
+  source:
+    name: European Commission, Excessive deficit procedures, overview
+    url: https://economy-finance.ec.europa.eu/economic-and-fiscal-governance/stability-and-growth-pact/corrective-arm-excessive-deficit-procedure/excessive-deficit-procedures-overview_en
+    detail: overview page last reviewed 24 November 2026, and each state's page for the date opened; Commission Communication COM(2026) 955 of 24 November 2026
+  states:
+    RO: {opened: 2020-04-03}
+    BE: {opened: 2024-07-26}
+    FR: {opened: 2024-07-26}
+    IT: {opened: 2024-07-26}
+    HU: {opened: 2024-07-26, note: Commission recommended a finding of no effective action on 24 November 2026}
+    PL: {opened: 2024-07-26}
+    SK: {opened: 2024-07-26}
+    AT: {opened: 2025-07-08}
+    FI: {opened: 2026-01-20}
+    BG: {opened: 2026-07-10, note: Commission recommended a finding of no effective action on 24 November 2026}
+  closed:
+    MT: {opened: 2024-07-26, abrogated: 2026-06-12}
+
+# The national escape clause for defence spending: up to 1.5% of GDP a year
+# of deviation from the net expenditure path, 2025 to 2028.
+defence_clause:
+  checked: 2026-12-07
+  max_pct_gdp: 1.5
+  years: [2025, 2028]
+  source:
+    name: Council Recommendation C/2025/5635 (Germany) and the Council decisions of 8 July 2025 (15 states)
+    url: https://eur-lex.europa.eu/eli/C/2025/5635/oj
+    detail: the July 2025 list from IRIS, Possible effects of the ReArm Europe plan (September 2026), and Euronews (8 July 2025); the Council's own site could not be read
+  states:
+    BE: {activated: 2025-07-08}
+    BG: {activated: 2025-07-08}
+    CZ: {activated: 2025-07-08}
+    DK: {activated: 2025-07-08}
+    EE: {activated: 2025-07-08}
+    EL: {activated: 2025-07-08}
+    HR: {activated: 2025-07-08}
+    HU: {activated: 2025-07-08}
+    LV: {activated: 2025-07-08}
+    LT: {activated: 2025-07-08}
+    PL: {activated: 2025-07-08}
+    PT: {activated: 2025-07-08}
+    SK: {activated: 2025-07-08}
+    SI: {activated: 2025-07-08}
+    FI: {activated: 2025-07-08}
+    DE: {activated: 2025-10-10, source: Council Recommendation C/2025/5635}
+    AT: {activated: 2026-02-17, confirmed: false, note: date from IRIS (September 2026), not seen in a Council text}
+    ES: {activated: 2026-06-12, confirmed: false, note: date of the Council press release, which could not be opened}
+    IT: {activated: 2026-11-09, confirmed: false, note: draft Council text ST 14668/26 seen; adoption from a press report; includes up to 0.3% of GDP a year for energy security within the cap}
+
+wording:
+  euro: >-
+    A rules-bound issuer of the euro. The 3% deficit and 60% debt reference
+    values and an agreed net expenditure path apply; under the excessive
+    deficit procedure the Council can fine a euro state and suspend some of
+    its EU funding.
+  non_euro: >-
+    Issues its own currency through its own central bank, and is bound by
+    the same EU fiscal rules: the 3% and 60% reference values and an agreed
+    net expenditure path apply. Fines under the excessive deficit procedure
+    are for euro states only; the Council can still suspend some EU funding.
+  aggregate: >-
+    A sum of member states. The rules apply to each state on its own, not to
+    the EU or the euro area as a whole.

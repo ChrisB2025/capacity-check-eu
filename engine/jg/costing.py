@@ -58,49 +58,23 @@ def _lookups() -> dict[str, data.Lookup]:
     return {
         "net": data.lookup(
             "earn_nt_net",
-            (
-                "geo",
-                "currency",
-                "estruct",
-                "ecase",
-                "year",
-            ),
+            ("geo", "currency", "estruct", "ecase", "year"),
         ),
         "cov": data.lookup(
             "lfsa_ugadra",
-            (
-                "geo",
-                "regis_es",
-                "duration",
-                "year",
-            ),
+            ("geo", "regis_es", "duration", "year"),
         ),
         "spr": data.lookup(
             "spr_exp_func",
-            (
-                "geo",
-                "spfunc",
-                "unit",
-                "year",
-            ),
+            ("geo", "spfunc", "unit", "year"),
         ),
         "na": data.lookup(
             "nama_10_gdp",
-            (
-                "geo",
-                "na_item",
-                "unit",
-                "year",
-            ),
+            ("geo", "na_item", "unit", "year"),
         ),
         "dur": data.lookup(
             "lfsa_ugad",
-            (
-                "geo",
-                "age",
-                "duration",
-                "year",
-            ),
+            ("geo", "age", "duration", "year"),
         ),
         "nrr": data.lookup(
             "oecd_nrr",

@@ -1,0 +1,20 @@
+{% extends "jg/base.html" %}{% load fmt jg_explain %}
+{% block title %}Evidence: Job Guarantee modeller{% endblock %}
+{% block content %}
+<header class="mb-6 max-w-3xl">
+  <h1 class="text-2xl font-semibold tracking-tight">What European schemes show</h1>
+  <p class="mt-2 text-sm text-stone-700">Schemes that offer paid work to people out of work for a long time, and EU instruments that paid for employment before. Their figures are set beside the modeller's, never fed into it. Kept by hand in <code>engine/jg/evidence.yaml</code>, as of {{ meta.as_of }}{% if not meta.verified %}; not yet checked by a second person{% endif %}.</p>
+</header>
+<section>
+  <h2 class="text-lg font-semibold">Schemes</h2>
+  <div class="mt-3 grid gap-4 lg:grid-cols-2">
+    {% for s in schemes %}{% include "jg/_scheme.html" %}{% empty %}<p class="text-sm text-stone-600">None recorded yet.</p>{% endfor %}
+  </div>
+</section>
+{% if precedents %}<section class="mt-10">
+  <h2 class="text-lg font-semibold">EU precedents</h2>
+  <div class="mt-3 grid gap-4 lg:grid-cols-2">
+    {% for s in precedents %}{% include "jg/_scheme.html" %}{% endfor %}
+  </div>
+</section>{% endif %}
+{% endblock %}

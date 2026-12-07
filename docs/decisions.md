@@ -239,3 +239,21 @@ Each entry is a judgement call **for Chris to confirm**.
 **Live: places and cost only.** The fiscal-rule comparison and the price formula join the preview when their stages land. The supply-chain and price trace stay on saved runs: they need the input-output tables.
 
 **Speed.** Every table the engine reads is now indexed once per process (`engine/jg/data.py:lookup`), which took a run from about 0.9 s to 0.1 s and makes the preview feel live.
+
+## 7 December 2026: Job Guarantee modeller, stage 4 (fiscal rules, evidence, poverty line)
+
+Each entry is a judgement call **for Chris to confirm**.
+
+**The deficit with the net cost added.** Each state's latest deficit (Eurostat's excessive deficit procedure notification, 2025) plus this run's first-year net cost, both as shares of GDP. A sum to set the cost beside the 3% reference value, never called a forecast. EU27, middle uptake: deficit 3.1% of GDP, 3.9% with the net cost.
+
+**Net expenditure as a range.** The rules' yearly measure counts spending, not the balance, so tax coming back does not help: the upper figure is the gross cost, the lower takes off benefits no longer paid (if the Commission counts them as structural savings). Employer contributions are counted in both; whether they would be netted off is still open.
+
+**Procedure status and the defence clause, by hand.** `engine/jg/fiscal_rules.yaml`, researched today with sources, `verified: false`. Ten states under an excessive deficit procedure (Romania, Belgium, France, Italy, Hungary, Poland, Slovakia, Austria, Finland, Bulgaria; Malta's closed 12 June 2026). The defence escape clause is active for 19 states; the Austrian, Spanish and Italian dates are not yet confirmed in a Council text. The Council's website refused automated reading, so Council facts come from its register, EUR-Lex, Commission pages and the press.
+
+**Euro and non-euro wording.** Euro states: "rules-bound issuers of the euro"; fines under the procedure apply to them. The six others issue their own currency and are bound by the same rules, without fines; the Council can still suspend EU funding for any state.
+
+**NAWRU as people.** AMECO's NAWRU times its labour force: the people the Commission's own method treats as unemployed at stable wage growth. EU27 2025: about 14.2 million, against 4.2 million long-term unemployed. Later AMECO years are forecasts, flagged `f`.
+
+**Poverty line.** Net pay in a place against Eurostat's at-risk-of-poverty threshold for a single adult. At the minimum wage, nine states fall below it (Bulgaria, Cyprus, Estonia, Croatia, Luxembourg, Latvia, Malta, Slovenia, Slovakia); Austria is just above it.
+
+**Evidence.** `engine/jg/evidence.yaml`: TZCLD (net cost EUR 11,300 to 13,700 per full-time job, 40 to 50% of gross; made permanent 30 November 2026), Marienthal (EUR 29,841 gross a participant; net public cost about EUR 237 a month in the 2026 evaluation), Germany's section 16i, Berlin's Solidarisches Grundeinkommen, Wallonia's TerritoiR'ES, Hungary's public works as what a Job Guarantee is not, and SURE, the Commission study and the ESF+ call as EU precedents. Shown beside the figures, never used in one. Berlin and Wallonia are `unconfirmed` (cost figures conflict or are missing).

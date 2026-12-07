@@ -487,3 +487,140 @@ def test_preview_stores_nothing_and_save_keeps_a_run(client, settings, users):
     assert dict(map(tuple, run.params["rates"]))["uemp_pt"] == 0.05
     page = client.get(f"/jg/explore/?from={run.run_id}").content.decode()
     assert 'name="r_uemp_pt" min="0" max="100" step="5" value="5"' in page
+
+
+# Fiscal rules, NAWRU, poverty line, evidence (stage 4) ----------------------
+
+DASHES = "[" + chr(0x2013) + chr(0x2014) + "]"
+
+
+def test_jg_hand_kept_files_avoid_dashes_and_currency_user_wording():
+    here = Path(data.__file__).resolve().parent
+    for name in ("assumptions.yaml", "fiscal_rules.yaml", "evidence.yaml"):
+        body = (here / name).read_text(encoding="utf-8")
+        assert not re.search(DASHES, body), name
+        assert "currency user" not in body.lower(), name
+    for t in (here.parents[1] / "web" / "jg" / "templates" / "jg").glob("*.html"):
+        assert not re.search(DASHES, t.read_text(encoding="utf-8")), t.name
+
+
+def test_rules_wording_by_euro_membership():
+    from engine.jg import fiscal
+
+    assert "rules-bound issuer of the euro" in fiscal.wording("FR")
+    assert "own currency" in fiscal.wording("PL")
+    assert "each state" in fiscal.wording("EU27_2020")
+    r = fiscal.rules()
+    assert r["reference_values"] == {**r["reference_values"], "deficit_pct_gdp": 3}
+    for geo in list(r["edp"]["states"] or {}) + list(
+        r["defence_clause"]["states"] or {}
+    ):
+        assert geo in data.member_states()["states"], geo
+
+
+def _fiscal_lk(b9=-4.0, gd=110.0):
+    class L:
+        def __init__(self, d):
+            self.d = d
+
+        def get(self, **kw):
+            v = self.d.get(tuple(kw.values()))
+            return data.MISSING if v is None else data.Value(v)
+
+    return {
+        "gov": L({("FR", "B9", "PC_GDP", 2025): b9, ("FR", "GD", "PC_GDP", 2025): gd}),
+        "ameco": L(
+            {
+                ("FR", "nawru", 2025): 7.0,
+                ("FR", "unemployment_rate", 2025): 7.5,
+                ("FR", "labour_force", 2025): 30000.0,
+            }
+        ),
+        "pov": L({("FR", 2025): 16000.0}),
+    }
+
+
+def test_fiscal_sums_are_the_named_sums():
+    from engine.jg import fiscal
+
+    params = JGParams(countries=("FR",))
+    part = pd.DataFrame([{"country": "FR", "persons_une_12plus": 500000.0}])
+    costs = pd.DataFrame(
+        [
+            {
+                "country": "FR",
+                "net_pct_gdp": 0.01,
+                "gross_pct_gdp": 0.015,
+                "gross_meur": 45000.0,
+                "benefits_saved_meur": 5000.0,
+                "gdp_meur": 3000000.0,
+                "net_pay_annual": 20000.0,
+            }
+        ]
+    )
+    f = fiscal.fiscal_table(params, part, costs, lk=_fiscal_lk()).iloc[0]
+    assert f["deficit_pct_gdp"] == pytest.approx(0.04)
+    assert f["deficit_with_jg_pct_gdp"] == pytest.approx(0.05)
+    assert f["room_to_reference_pct_gdp"] == pytest.approx(-0.01)
+    assert f["debt_pct_gdp"] == pytest.approx(1.10) and f["debt_over_reference"]
+    assert f["net_expenditure_upper_pct_gdp"] == pytest.approx(0.015)
+    assert f["net_expenditure_lower_pct_gdp"] == pytest.approx(40000 / 3000000)
+    assert f["nawru_persons"] == pytest.approx(0.07 * 30000 * 1000)
+    assert f["net_pay_to_poverty_line"] == pytest.approx(1.25)
+    surplus = fiscal.fiscal_table(params, part, costs, lk=_fiscal_lk(b9=2.0)).iloc[0]
+    assert surplus["deficit_pct_gdp"] == pytest.approx(-0.02)
+    assert not surplus["deficit_over_reference"]
+
+
+def test_balance_filter_reads_deficit_or_surplus():
+    from web.jg.templatetags.jg_explain import balance
+
+    assert balance(0.051) == "deficit 5.1%"
+    assert balance(-0.036) == "surplus 3.6%"
+    assert balance(None) == "n/a"
+
+
+def test_evidence_file_is_complete():
+    from engine.jg import evidence
+
+    evidence.clear_cache()
+    doc = evidence.load()
+    assert doc["as_of"]
+    keys = [s["key"] for s in evidence.schemes() + evidence.precedents()]
+    assert len(keys) == len(set(keys))
+    for s in evidence.schemes():
+        assert s["country"] in data.member_states()["states"], s["key"]
+
+
+@needs_data
+def test_fiscal_table_in_every_run():
+    res = testset.run_case("mid")
+    f = res.tables["fiscal"].set_index("country")
+    c = res.tables["costs"].set_index("country")
+    assert len(f) == 29
+    states = f.drop(index=["EU27_2020", "EA21"])
+    want = states["deficit_pct_gdp"] + c.loc[states.index, "net_pct_gdp"]
+    pd.testing.assert_series_equal(
+        states["deficit_with_jg_pct_gdp"], want, check_names=False
+    )
+    assert states["nawru_persons"].notna().all()
+    assert states["poverty_line"].notna().all()
+    assert f.loc["EU27_2020", "nawru_persons"] == pytest.approx(
+        states["nawru_persons"].sum()
+    )
+
+
+@needs_data
+@pytest.mark.django_db
+def test_rules_and_evidence_pages_render(client, settings, users):
+    from web.jg import bridge
+
+    settings.JG_ACCESS = "login"
+    client.force_login(users["member"])
+    run = bridge.execute(JGParams(uptake="low"))
+    page = client.get(f"/jg/run/{run.run_id}/").content.decode()
+    assert 'id="rules"' in page and 'id="poverty"' in page
+    page = client.get(f"/jg/run/{run.run_id}/country/PL/").content.decode()
+    assert "own currency" in page
+    assert client.get("/jg/evidence/").status_code == 200
+    assert client.get(f"/jg/run/{run.run_id}/csv/fiscal.csv").status_code == 200

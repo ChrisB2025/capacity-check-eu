@@ -74,3 +74,17 @@ def jg_label():
 @register.simple_tag
 def jg_provisional_note():
     return text.provisional_note()
+
+
+@register.filter
+def balance(v, digits=1):
+    """A deficit as a positive share of GDP reads "deficit 5.1%"; a surplus
+    (negative) reads "surplus 3.6%"."""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return "n/a"
+    if f != f:
+        return "n/a"
+    word = "deficit" if f >= 0 else "surplus"
+    return f"{word} {abs(f) * 100:.{int(digits)}f}%"

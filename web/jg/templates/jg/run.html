@@ -11,6 +11,8 @@
   <a href="#eu" class="underline">EU and euro area</a>
   <a href="#states" class="underline">Places</a>
   <a href="#costs" class="underline">Cost</a>
+  <a href="#rules" class="underline">Beside the EU fiscal rules</a>
+  <a href="#poverty" class="underline">Pay and the poverty line</a>
   <a href="#young" class="underline">Young people and graduates</a>
   <a href="#assumptions" class="underline">Assumptions used</a>
   <a href="#downloads" class="underline">Downloads and sources</a>
@@ -128,8 +130,85 @@
       </tbody>
     </table>
   </div>
-  <p class="mt-2 text-sm text-stone-700">Net cost is the first-year change in the government balance: it leaves out health savings, the value of the work done and the effects of the extra spending beyond its first round. How it sits beside the EU fiscal rules follows in the next stage. <a class="underline" href="?sort=net_pct_gdp#states">Sort the places table by net cost</a>.</p>
+  <p class="mt-2 text-sm text-stone-700">Net cost is the first-year change in the government balance: it leaves out health savings, the value of the work done and the effects of the extra spending beyond its first round. <a class="underline" href="?sort=net_pct_gdp#states">Sort the places table by net cost</a>.</p>
 </section>
+
+{% if has_fiscal %}<section id="rules" class="mt-10">
+  <h2 class="text-lg font-semibold">Beside the EU fiscal rules</h2>
+  <div class="mt-2 max-w-3xl space-y-2 text-sm text-stone-700">
+    <p>The rules look at a state's deficit against 3% of GDP and its debt against 60% {% jg_term "reference-values" "" %}, and, year to year, at an agreed path for net expenditure {% jg_term "net-expenditure" "" %}. The table adds this run's first-year net cost to each state's latest deficit: a sum to set the cost beside the reference value, not a forecast of any budget. Net expenditure counts spending, so for that measure the cost is close to the gross figure.</p>
+    <p>Euro states are rules-bound issuers of the euro; the six states outside the euro area issue their own currency and are bound by the same rules. Procedure status and the defence escape clause are kept by hand (checked {{ rules_meta.edp.checked }}; <a class="underline" href="{{ rules_meta.edp.source.url }}">source</a>){% if not rules_meta.verified %}, not yet checked by a second person{% endif %}.</p>
+  </div>
+  <div class="mt-3 grid gap-4 sm:grid-cols-2">
+    {% for a in aggs_list %}{% if a.fiscal %}{% with f=a.fiscal %}<div class="panel text-sm">
+      <h3 class="font-semibold">{{ a.name }}</h3>
+      <dl class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
+        <dt class="text-stone-600">Balance, {{ f.fiscal_year|floatformat:0 }}</dt><dd class="text-right tabular-nums">{{ f.deficit_pct_gdp|balance }} of GDP</dd>
+        <dt class="text-stone-600">With the net cost added</dt><dd class="text-right tabular-nums font-medium">{{ f.deficit_with_jg_pct_gdp|balance }}</dd>
+        <dt class="text-stone-600">Debt</dt><dd class="text-right tabular-nums">{{ f.debt_pct_gdp|pct }} of GDP</dd>
+        <dt class="text-stone-600">Net expenditure counted</dt><dd class="text-right tabular-nums">{{ f.net_expenditure_lower_pct_gdp|pct:2 }} to {{ f.net_expenditure_upper_pct_gdp|pct:2 }}</dd>
+        <dt class="text-stone-600">Unemployed at the NAWRU {% jg_term "nawru" "" %}</dt><dd class="text-right tabular-nums">{{ f.nawru_persons|millions }}m</dd>
+        <dt class="text-stone-600">Long-term unemployed</dt><dd class="text-right tabular-nums">{{ f.long_term_unemployed|millions }}m</dd>
+      </dl>
+    </div>{% endwith %}{% endif %}{% endfor %}
+  </div>
+  <div class="mt-4 overflow-x-auto rounded border border-stone-200 bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
+        <tr>
+          <th class="px-3 py-2">Member state</th>
+          <th class="px-3 py-2 text-right">Balance, % of GDP</th>
+          <th class="px-3 py-2 text-right">Debt, % of GDP</th>
+          <th class="px-3 py-2">Excessive deficit procedure</th>
+          <th class="px-3 py-2 text-right">Net cost, % of GDP</th>
+          <th class="px-3 py-2 text-right">Balance with net cost</th>
+          <th class="px-3 py-2 text-right">Net expenditure counted, % of GDP {% jg_term "net-expenditure" "" %}</th>
+          <th class="px-3 py-2">Defence escape clause {% jg_term "defence-escape-clause" "" %}</th>
+          <th class="px-3 py-2 text-right">NAWRU {% jg_term "nawru" "" %}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+      {% for r in states %}{% with f=r.fiscal %}{% if f %}
+        <tr>
+          <td class="px-3 py-1.5"><a class="underline" href="{% url 'jg:country' run.run_id r.country %}">{{ r.name }}</a>{% if not r.euro %} <span class="text-xs text-stone-500">(not euro)</span>{% endif %}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ f.deficit_pct_gdp|balance }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ f.debt_pct_gdp|pct }}</td>
+          <td class="px-3 py-1.5">{% if f.edp %}Yes, since {{ f.edp_opened }}{% else %}No{% endif %}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ f.net_pct_gdp|pct:2 }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums font-medium{% if f.deficit_with_jg_pct_gdp > 0.03 %} text-amber-800{% endif %}">{{ f.deficit_with_jg_pct_gdp|balance }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ f.net_expenditure_lower_pct_gdp|pct:2 }} to {{ f.net_expenditure_upper_pct_gdp|pct:2 }}</td>
+          <td class="px-3 py-1.5">{% if f.defence_clause %}Yes, up to {{ f.defence_clause_max_pct_gdp|pct:1 }}{% else %}No{% endif %}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ f.nawru_rate|pct:1 }}, {{ f.nawru_persons|hundreds }}</td>
+        </tr>
+      {% endif %}{% endwith %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-2 text-xs text-stone-500">Balance: Eurostat, excessive deficit procedure notification, latest year up to {{ p.year }}. NAWRU: the Commission's AMECO database, as a rate and as people (rate times the labour force); later years are the Commission's forecast. Amber: above 3% with the net cost added.</p>
+</section>
+
+<section id="poverty" class="mt-10">
+  <h2 class="text-lg font-semibold">Pay and the poverty line</h2>
+  <p class="mt-1 max-w-3xl text-sm text-stone-700">Does a full-time place lift a single adult above the poverty line {% jg_term "poverty-line" "" %}? Net pay (the wage less the employee's tax and contributions) against Eurostat's threshold for a one-person household. Below 100%, the wage alone leaves a single adult at risk of poverty.</p>
+  <div class="mt-3 overflow-x-auto rounded border border-stone-200 bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
+        <tr><th class="px-3 py-2">Member state</th><th class="px-3 py-2 text-right">Net pay, a year</th><th class="px-3 py-2 text-right">Poverty line, single adult</th><th class="px-3 py-2 text-right">Net pay as share of the line</th></tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+      {% for r in states %}{% with f=r.fiscal %}{% if f %}
+        <tr>
+          <td class="px-3 py-1.5">{{ r.name }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">&euro;{{ f.net_pay_annual|num }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">&euro;{{ f.poverty_line|num }} <span class="text-xs text-stone-500">({{ f.poverty_line_year|floatformat:0 }})</span></td>
+          <td class="px-3 py-1.5 text-right tabular-nums font-medium{% if f.net_pay_to_poverty_line < 1 %} text-amber-800{% endif %}">{{ f.net_pay_to_poverty_line|pct }}</td>
+        </tr>
+      {% endif %}{% endwith %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-2 text-xs text-stone-500">Poverty line: Eurostat EU-SILC (ilc_li01), 60% of median equivalised income; the survey year's line reflects the previous year's incomes. Amber: below the line.</p>
+</section>{% endif %}
 
 <section id="young" class="mt-10">
   <h2 class="text-lg font-semibold">Young people and graduates</h2>

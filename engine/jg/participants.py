@@ -50,6 +50,7 @@ def used_assumptions(params: JGParams) -> list[assumptions.Assumption]:
         keys += ["wage_minimum", "wage_no_minimum"]
     keys += ["median_wage", "tax_and_contributions", "benefit_savings"]
     keys += ["indirect_tax", "spending_propensity", f"nonwage_{params.nonwage}"]
+    keys += ["net_expenditure", "poverty_line"]
     return [assumptions.get(k) for k in keys]
 
 
@@ -92,56 +93,27 @@ def _lookups() -> dict[str, data.Lookup]:
     return {
         "sla": data.lookup(
             "lfsi_sla_a",
-            (
-                "geo",
-                "wstatus",
-                "age",
-                "unit",
-                "year",
-            ),
+            ("geo", "wstatus", "age", "unit", "year"),
         ),
         "ltu": data.lookup(
             "une_ltu_a",
-            (
-                "geo",
-                "indic_em",
-                "unit",
-                "year",
-            ),
+            ("geo", "indic_em", "unit", "year"),
         ),
         "dur": data.lookup(
             "lfsa_ugad",
-            (
-                "geo",
-                "age",
-                "duration",
-                "year",
-            ),
+            ("geo", "age", "duration", "year"),
         ),
         "hours": data.lookup(
             "lfsa_ewhun2",
-            (
-                "geo",
-                "worktime",
-                "year",
-            ),
+            ("geo", "worktime", "year"),
         ),
         "edu": data.lookup(
             "lfsa_sup_edu",
-            (
-                "geo",
-                "wstatus",
-                "isced11",
-                "year",
-            ),
+            ("geo", "wstatus", "isced11", "year"),
         ),
         "une_edu": data.lookup(
             "une_educ_a",
-            (
-                "geo",
-                "isced11",
-                "year",
-            ),
+            ("geo", "isced11", "year"),
         ),
     }
 
@@ -447,19 +419,11 @@ def youth_table(params: JGParams, lk=None) -> pd.DataFrame:
     lk = lk or _lookups()
     neet = data.lookup(
         "edat_lfse_20",
-        (
-            "geo",
-            "year",
-        ),
+        ("geo", "year"),
     )
     emp = data.lookup(
         "lfsa_egan2",
-        (
-            "geo",
-            "age",
-            "nace_r2",
-            "year",
-        ),
+        ("geo", "age", "nace_r2", "year"),
     )
     y, b = params.year, YOUTH_BASE_YEAR
     rows = []

@@ -1,0 +1,8 @@
+{% load fmt %}<article class="panel text-sm">
+  <h3 class="font-semibold">{{ s.name }}</h3>
+  <p class="text-stone-600">{{ s.country_name|default:s.country }} &middot; {{ s.years }}{% if s.scale %} &middot; {{ s.scale }}{% endif %}</p>
+  {% if s.cost %}<p class="mt-2"><span class="text-stone-600">Cost:</span> {{ s.cost }}</p>{% endif %}
+  <p class="mt-2">{{ s.finding }}</p>
+  {% if s.lesson %}<p class="mt-2 text-stone-700"><span class="font-medium">For a Job Guarantee:</span> {{ s.lesson }}</p>{% endif %}
+  <p class="mt-2 text-xs text-stone-500">{% if s.status == "confirmed" %}Figures read on the sources{% else %}Not yet confirmed against the sources{% endif %}: {% for src in s.sources %}<a class="underline" href="{{ src.url }}">{{ src.name }}</a>{% if src.date %} ({{ src.date }}){% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+</article>
