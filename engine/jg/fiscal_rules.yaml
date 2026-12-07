@@ -23,8 +23,21 @@ edp:
   checked: 2026-12-07
   source:
     name: European Commission, Excessive deficit procedures, overview
-    url: https://economy-finance.ec.europa.eu/economic-and-fiscal-governance/stability-and-growth-pact/corrective-arm-excessive-deficit-procedure/ongoing-excessive-deficit-procedures_en
-  states: {}
+    url: https://economy-finance.ec.europa.eu/economic-and-fiscal-governance/stability-and-growth-pact/corrective-arm-excessive-deficit-procedure/excessive-deficit-procedures-overview_en
+    detail: overview page last reviewed 24 November 2026, and each state's page for the date opened; Commission Communication COM(2026) 955 of 24 November 2026
+  states:
+    RO: {opened: 2020-04-03}
+    BE: {opened: 2024-07-26}
+    FR: {opened: 2024-07-26}
+    IT: {opened: 2024-07-26}
+    HU: {opened: 2024-07-26, note: Commission recommended a finding of no effective action on 24 November 2026}
+    PL: {opened: 2024-07-26}
+    SK: {opened: 2024-07-26}
+    AT: {opened: 2025-07-08}
+    FI: {opened: 2026-01-20}
+    BG: {opened: 2026-07-10, note: Commission recommended a finding of no effective action on 24 November 2026}
+  closed:
+    MT: {opened: 2024-07-26, abrogated: 2026-06-12}
 
 # The national escape clause for defence spending: up to 1.5% of GDP a year
 # of deviation from the net expenditure path, 2025 to 2028.
@@ -33,9 +46,29 @@ defence_clause:
   max_pct_gdp: 1.5
   years: [2025, 2028]
   source:
-    name: Council of the EU, national escape clause for defence spending
-    url: https://www.consilium.europa.eu/en/press/press-releases/
-  states: {}
+    name: Council Recommendation C/2025/5635 (Germany) and the Council decisions of 8 July 2025 (15 states)
+    url: https://eur-lex.europa.eu/eli/C/2025/5635/oj
+    detail: the July 2025 list from IRIS, Possible effects of the ReArm Europe plan (September 2026), and Euronews (8 July 2025); the Council's own site could not be read
+  states:
+    BE: {activated: 2025-07-08}
+    BG: {activated: 2025-07-08}
+    CZ: {activated: 2025-07-08}
+    DK: {activated: 2025-07-08}
+    EE: {activated: 2025-07-08}
+    EL: {activated: 2025-07-08}
+    HR: {activated: 2025-07-08}
+    HU: {activated: 2025-07-08}
+    LV: {activated: 2025-07-08}
+    LT: {activated: 2025-07-08}
+    PL: {activated: 2025-07-08}
+    PT: {activated: 2025-07-08}
+    SK: {activated: 2025-07-08}
+    SI: {activated: 2025-07-08}
+    FI: {activated: 2025-07-08}
+    DE: {activated: 2025-10-10, source: Council Recommendation C/2025/5635}
+    AT: {activated: 2026-02-17, confirmed: false, note: date from IRIS (September 2026), not seen in a Council text}
+    ES: {activated: 2026-06-12, confirmed: false, note: date of the Council press release, which could not be opened}
+    IT: {activated: 2026-11-09, confirmed: false, note: draft Council text ST 14668/26 seen; adoption from a press report; includes up to 0.3% of GDP a year for energy security within the cap}
 
 wording:
   euro: >-

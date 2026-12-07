@@ -239,3 +239,39 @@ Each entry is a judgement call **for Chris to confirm**.
 **Live: places and cost only.** The fiscal-rule comparison and the price formula join the preview when their stages land. The supply-chain and price trace stay on saved runs: they need the input-output tables.
 
 **Speed.** Every table the engine reads is now indexed once per process (`engine/jg/data.py:lookup`), which took a run from about 0.9 s to 0.1 s and makes the preview feel live.
+
+## 7 December 2026: Job Guarantee modeller, stage 4 (fiscal rules, evidence, poverty line)
+
+Each entry is a judgement call **for Chris to confirm**.
+
+**The deficit with the net cost added.** Each state's latest deficit (Eurostat's excessive deficit procedure notification, 2025) plus this run's first-year net cost, both as shares of GDP. A sum to set the cost beside the 3% reference value, never called a forecast. EU27, middle uptake: deficit 3.1% of GDP, 3.9% with the net cost.
+
+**Net expenditure as a range.** The rules' yearly measure counts spending, not the balance, so tax coming back does not help: the upper figure is the gross cost, the lower takes off benefits no longer paid (if the Commission counts them as structural savings). Employer contributions are counted in both; whether they would be netted off is still open.
+
+**Procedure status and the defence clause, by hand.** `engine/jg/fiscal_rules.yaml`, researched today with sources, `verified: false`. Ten states under an excessive deficit procedure (Romania, Belgium, France, Italy, Hungary, Poland, Slovakia, Austria, Finland, Bulgaria; Malta's closed 12 June 2026). The defence escape clause is active for 19 states; the Austrian, Spanish and Italian dates are not yet confirmed in a Council text. The Council's website refused automated reading, so Council facts come from its register, EUR-Lex, Commission pages and the press.
+
+**Euro and non-euro wording.** Euro states: "rules-bound issuers of the euro"; fines under the procedure apply to them. The six others issue their own currency and are bound by the same rules, without fines; the Council can still suspend EU funding for any state.
+
+**NAWRU as people.** AMECO's NAWRU times its labour force: the people the Commission's own method treats as unemployed at stable wage growth. EU27 2025: about 14.2 million, against 4.2 million long-term unemployed. Later AMECO years are forecasts, flagged `f`.
+
+**Poverty line.** Net pay in a place against Eurostat's at-risk-of-poverty threshold for a single adult. At the minimum wage, nine states fall below it (Bulgaria, Cyprus, Estonia, Croatia, Luxembourg, Latvia, Malta, Slovenia, Slovakia); Austria is just above it.
+
+**Evidence.** `engine/jg/evidence.yaml`: TZCLD (net cost EUR 11,300 to 13,700 per full-time job, 40 to 50% of gross; made permanent 30 November 2026), Marienthal (EUR 29,841 gross a participant; net public cost about EUR 237 a month in the 2026 evaluation), Germany's section 16i, Berlin's Solidarisches Grundeinkommen, Wallonia's TerritoiR'ES, Hungary's public works as what a Job Guarantee is not, and SURE, the Commission study and the ESF+ call as EU precedents. Shown beside the figures, never used in one. Berlin and Wallonia are `unconfirmed` (cost figures conflict or are missing).
+
+## 7 December 2026: Job Guarantee modeller, stage 5 (where the spending lands)
+
+Each entry is a judgement call **for Chris to confirm**.
+
+**Two refactors, no change to the capacity check.** `shock.spend_vector` (the purchase-to-demand step) and `pipeline.assess` (steps 3 to 7) are now functions the Job Guarantee modeller calls. The capacity check's fixed set gives identical results. The membership masks in `assess` are now computed once instead of line by line: the same elements in the same order, so identical sums, and its fixed set runs in half the time.
+
+**What goes in.** The wages buy nothing from industry: the work is the Job Guarantee's own output. What goes in is (a) the non-wage costs less a 40% staff share, split by a proposed list in `engine/jg/purchases.yaml` (tools, materials, vehicles, premises, energy, transport, hire, office services, IT, insurance, training), each split between home and abroad by the capacity check's own rule; and (b) participants' extra spending (90% of their gain in net income), spread like the state's household consumption in FIGARO. All 27 programmes run at once, as in the capacity check's "simultaneous" setting.
+
+**The list of purchases is a proposal.** `status: proposed`: every saved run says so in its provisional reasons until it is reviewed.
+
+**Unrated jobs.** Much of the spending lands on property, retail, food and other services with no business survey answer on shortage, so 36% to 66% of each state's extra jobs are unrated and every grade is "poor". The capacity check's grade rule is used unchanged; the page explains it.
+
+**Result, for reading only (2025, middle uptake, minimum wage).** About EUR 159 billion a year of purchases and participants' spending across the EU, needing about 1.7 million extra jobs (0.16 per place); a median of 45% of them on lines rated tight or binding.
+
+**Where participants could move on to.** Each state's page lists its industries where firms report labour shortage above the usual level: the capacity check's own measure, as the buffer stock's exit route.
+
+**Live preview.** Leaves the supply chain out (`pipeline.run(params, supply=False)`); the run id is unchanged, and saved runs have it.

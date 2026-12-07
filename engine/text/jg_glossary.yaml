@@ -390,9 +390,9 @@ terms:
       It shows the rules can make room for a spending priority, beside a Job
       Guarantee that would need room of a similar size.
     source:
-      name: Council of the EU, national escape clause for defence spending
-      detail: Council recommendations of 2025
-      url: https://www.consilium.europa.eu/en/press/press-releases/
+      name: Regulation (EU) 2024/1263, Article 26, and the Council's recommendations activating it
+      detail: 19 states by November 2026, from 8 July 2025
+      url: https://eur-lex.europa.eu/eli/reg/2024/1263/oj
 
   - slug: poverty-line
     term: Poverty line
