@@ -1,4 +1,4 @@
-{% extends "jg/base.html" %}{% load fmt jg_explain %}
+{% extends "jg/base.html" %}{% load fmt jg_explain jg_chart %}
 {% block title %}Job Guarantee run {{ run.run_id }}{% endblock %}
 {% block content %}
 {% include "jg/_provisional.html" %}
@@ -15,6 +15,7 @@
   <a href="#poverty" class="underline">Pay and the poverty line</a>
   <a href="#supply" class="underline">Where the spending lands</a>
   <a href="#prices" class="underline">Prices</a>
+  <a href="#history" class="underline">Over the years</a>
   <a href="#young" class="underline">Young people and graduates</a>
   <a href="#assumptions" class="underline">Assumptions used</a>
   <a href="#downloads" class="underline">Downloads and sources</a>
@@ -293,6 +294,67 @@
     </table>
   </div>
   <p class="mt-2 text-xs text-stone-500">Floor in force: the statutory minimum wage, or for states without one 60% of the median. Low-pay line: two thirds of the national median (Eurostat, Structure of Earnings Survey 2022, by industry section). Household prices: basic prices, imports from outside the EU unchanged; real estate includes imputed rent.</p>
+</section>{% endif %}
+
+{% if history %}<section id="history" class="mt-10">
+  <h2 class="text-lg font-semibold">Over the years {% jg_term "automatic-stabiliser" "" %}</h2>
+  <div class="mt-2 max-w-3xl space-y-2 text-sm text-stone-700">
+    <p>The same settings in every year since {{ history.shown.0 }}, each year with its own survey, wage floor, tax and benefit figures and GDP. The number of places swells when unemployment rises and shrinks as it falls: the programme works as an automatic stabiliser. Costs start in 2015, the first year of the tax and benefit figures; before that they are left blank, not estimated.</p>
+  </div>
+  <h3 class="mt-4 text-sm font-medium">Places, European Union</h3>
+  <div class="mt-1">{% jg_years_chart history.eu "places" "millions" "Places in the European Union, by year" %}</div>
+  <h3 class="mt-4 text-sm font-medium">Net cost to government, European Union, % of GDP</h3>
+  <div class="mt-1">{% jg_years_chart history.eu "net_pct_gdp" "pct" "Net cost to government in the European Union as a share of GDP, by year" %}</div>
+  <div class="mt-3 overflow-x-auto rounded border border-stone-200 bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
+        <tr>
+          <th class="px-3 py-2">Year</th>
+          <th class="px-3 py-2 text-right">Places, EU</th>
+          <th class="px-3 py-2 text-right">Share of the extended labour force</th>
+          <th class="px-3 py-2 text-right">Gross cost</th>
+          <th class="px-3 py-2 text-right">Net cost</th>
+          <th class="px-3 py-2 text-right">Net cost, % of GDP</th>
+          <th class="px-3 py-2 text-right">Deficit that year</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+      {% for r in history.eu %}
+        <tr>
+          <td class="px-3 py-1.5">{{ r.year }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ r.places|millions }}m</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ r.places_share_elf|pct:1 }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{% if r.gross_meur is not None %}&euro;{{ r.gross_meur|bn }}bn{% else %}<span class="text-stone-400">{{ r.history_note }}</span>{% endif %}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{% if r.net_meur is not None %}&euro;{{ r.net_meur|bn }}bn{% endif %}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{% if r.net_pct_gdp is not None %}{{ r.net_pct_gdp|pct:2 }}{% endif %}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{% if r.deficit_pct_gdp is not None %}{{ r.deficit_pct_gdp|balance }}{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <h3 class="mt-6 text-sm font-medium">By member state</h3>
+  <div class="mt-2 overflow-x-auto rounded border border-stone-200 bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
+        <tr>
+          <th class="px-3 py-2">Member state</th>
+          {% for y in history.shown %}<th class="px-3 py-2 text-right">Places {{ y }}</th>{% endfor %}
+          {% for y in history.cost_years %}<th class="px-3 py-2 text-right">Net cost {{ y }}, % of GDP</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+      {% for s in history.states %}
+        <tr>
+          <td class="px-3 py-1.5"><a class="underline" href="{% url 'jg:country' run.run_id s.country %}#history">{{ s.name }}</a></td>
+          {% for v in s.places %}<td class="px-3 py-1.5 text-right tabular-nums">{{ v|num }}</td>{% endfor %}
+          {% for v in s.net %}<td class="px-3 py-1.5 text-right tabular-nums">{{ v|pct:2 }}</td>{% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-2 text-xs text-stone-500">Every year: Eurostat labour force survey (from 2009), minimum wages, tax and benefit model, the OECD's replacement rates and social protection spending (from 2015), GDP and the deficit notified under the excessive deficit procedure. The euro area is today's 21 states in every year. Supply chains and prices are worked out for the latest year only. Every year of every state: the history CSV below.</p>
 </section>{% endif %}
 
 <section id="young" class="mt-10">

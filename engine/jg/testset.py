@@ -62,6 +62,7 @@ SUPPLY_COLS = [
 
 
 PRICE_COLS = ["country", "pay_bill_rise", "basket_change"]
+HISTORY_COLS = ["year", "country", "places", "net_meur"]
 
 
 def run_case(name: str) -> pipeline.Result:
@@ -74,6 +75,7 @@ def outputs(res: pipeline.Result) -> dict[str, pd.DataFrame]:
         "costs": res.tables["costs"][COST_COLS].copy(),
         "supply": res.tables["supply"][SUPPLY_COLS].copy(),
         "prices": res.tables["prices"][PRICE_COLS].copy(),
+        "history": res.tables["history"][HISTORY_COLS].copy(),
     }
 
 

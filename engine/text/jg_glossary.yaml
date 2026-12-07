@@ -267,6 +267,25 @@ terms:
       detail: single person without children; net household income during unemployment
       url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_TAXBEN_NRR%40DF_NRR&df[ag]=OECD.ELS.JAI
 
+  - slug: automatic-stabiliser
+    term: Automatic stabiliser
+    group: What it costs
+    definition: >-
+      Spending that rises by itself when the economy weakens and falls as it
+      recovers, without a new decision. A Job Guarantee is one: more people
+      take a place when jobs are scarce, fewer when firms are hiring.
+    why: >-
+      Running the same settings back to 2009 shows the size of the swing in
+      each state, through the euro crisis and the pandemic.
+    caveat: >-
+      Each past year is costed on that year's figures, as if the programme
+      had existed; it does not model how a programme would have changed the
+      years that followed.
+    source:
+      name: Eurostat, Labour market slack (lfsi_sla_a)
+      detail: annual, 2009 to 2025
+      url: https://ec.europa.eu/eurostat/databrowser/view/lfsi_sla_a/default/table
+
   - slug: net-replacement-rate
     term: Net replacement rate
     group: What it costs
