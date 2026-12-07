@@ -792,3 +792,55 @@ def test_method_note_exists_and_has_no_dashes():
     text_ = note.read_text(encoding="utf-8")
     assert "rules-bound issuers of the euro" in text_
     assert "–" not in text_ and "—" not in text_
+
+
+@needs_data
+def test_history_runs_from_2009_with_costs_from_2015():
+    from engine.jg import history
+
+    params = JGParams(uptake="mid", countries=("FR", "EL", "DE"))
+    h = history.history_table(params)
+    assert sorted(h["year"].unique()) == list(range(2009, params.year + 1))
+    early = h[h["year"] < history.COST_FIRST_YEAR]
+    assert early["net_meur"].isna().all() and (early["places"] > 0).all()
+    assert (early["history_note"] == "costs from 2015").all()
+    late = h[(h["year"] >= history.COST_FIRST_YEAR) & (h["country"] == "FR")]
+    assert late["net_meur"].notna().all()
+    # The run's own year matches the run's own tables.
+    from engine.jg import pipeline
+
+    res = pipeline.run(params, supply=False)
+    now = h[h["year"] == params.year].set_index("country")
+    costs = res.tables["costs"].set_index("country")
+    for geo in ("FR", "EL", "DE"):
+        assert now.at[geo, "places"] == pytest.approx(costs.at[geo, "places"])
+        assert now.at[geo, "net_meur"] == pytest.approx(costs.at[geo, "net_meur"])
+
+
+def test_run_id_includes_the_method():
+    from engine.jg import pipeline as pl
+
+    p = JGParams()
+    srcs = [{"file": "x", "sha256": "0", "role": "data"}]
+    a = pl.run_id_for(p, srcs)
+    old = pl.METHOD
+    try:
+        pl.METHOD = old + " changed"
+        assert pl.run_id_for(p, srcs) != a
+    finally:
+        pl.METHOD = old
+
+
+@needs_data
+def test_history_sections_render(client, settings, users):
+    from web.jg import bridge
+
+    settings.JG_ACCESS = "login"
+    client.force_login(users["member"])
+    run = bridge.execute(JGParams(uptake="mid"))
+    page = client.get(f"/jg/run/{run.run_id}/").content.decode()
+    assert 'id="history"' in page and "<svg" in page and "costs from 2015" in page
+    page = client.get(f"/jg/run/{run.run_id}/country/EL/").content.decode()
+    assert 'id="history"' in page and "2009" in page
+    r = client.get(f"/jg/run/{run.run_id}/csv/history.csv")
+    assert r.status_code == 200 and b"history_note" in r.content

@@ -148,6 +148,16 @@ The gross cost minus what comes back to general government within the year: empl
 
 *Source.* [Eurostat, Annual net earnings (earn_nt_net); OECD tax-benefit model, net replacement rates](https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_TAXBEN_NRR%40DF_NRR&df[ag]=OECD.ELS.JAI): single person without children; net household income during unemployment.
 
+### Automatic stabiliser
+
+Spending that rises by itself when the economy weakens and falls as it recovers, without a new decision. A Job Guarantee is one: more people take a place when jobs are scarce, fewer when firms are hiring.
+
+*Why it matters.* Running the same settings back to 2009 shows the size of the swing in each state, through the euro crisis and the pandemic.
+
+*Limit.* Each past year is costed on that year's figures, as if the programme had existed; it does not model how a programme would have changed the years that followed.
+
+*Source.* [Eurostat, Labour market slack (lfsi_sla_a)](https://ec.europa.eu/eurostat/databrowser/view/lfsi_sla_a/default/table): annual, 2009 to 2025.
+
 ### Net replacement rate
 
 Net income while unemployed as a share of net pay in the previous job, from the OECD's tax-benefit model, for a single person without children who earned two thirds of the average wage. It falls as unemployment benefits run out and social assistance takes over.

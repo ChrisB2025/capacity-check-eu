@@ -299,3 +299,15 @@ Each entry is a judgement call **for Chris to confirm**.
 **Opened to signed-in users** (`JG_ACCESS=login`) as the brief asked ("visible only to signed-in users until reviewed"): every run is still marked provisional, since no assumption has a named reviewer yet. Signed-in means the site's own login and members arriving from the Modern Money Lab Europe Labs page. Nothing is public.
 
 **Labs card** on modernmoneylab.eu: the Job Guarantee modeller is listed as a second entry under Capacity Check Europe, through the same signed hand-off.
+
+## 7 December 2026: Job Guarantee modeller, stage 8a (over the years)
+
+Each entry is a judgement call **for Chris to confirm**.
+
+**The same settings in every year from 2009.** Each stored run gains a `history` table: the run's settings applied to every year from 2009 to the run's year, each year with its own labour force survey, wage floor, tax and benefit figures, GDP and deficit. It shows the programme as an automatic stabiliser: in the middle preset, EU places rise from 14.5 million in 2009 to 20.9 million in 2014 and fall to 10.7 million in 2025; the EU net cost falls from 1.43% of GDP in 2015 to 0.84% in 2025; Greece's from 4.0% to 1.4%.
+
+**Costs from 2015 only, blank before.** Eurostat's tax and benefit model, the OECD replacement rates and social protection spending start in 2015. Earlier costs could be estimated from 2015 rates, but that would mix a guess into the crisis years that matter most, so they are left blank and say why.
+
+**Today's euro area in every year,** as the aggregates are sums of today's 21 states. Supply chains and prices stay for the latest year only (one input-output table).
+
+**A method stamp in the run id** (`pipeline.METHOD`): a stored run is reused only while its parameters, files and the set of tables it holds are unchanged. Every run id changed once; no figure did.

@@ -34,6 +34,7 @@ CSV_TABLES = (
     "wages",
     "fiscal",
     "prices",
+    "history",
     "supply",
     "supply_demand",
     "supply_industries",
@@ -47,6 +48,45 @@ SORTS = ("places_share_elf", "places", "slack_per_vacancy", "net_pct_gdp", "name
 
 def _rows(run: JGRun, table: str) -> list[dict]:
     return [r.data for r in JGRow.objects.filter(run=run, table=table)]
+
+
+HISTORY_YEARS = (2009, 2013, 2015, 2020)  # columns of the run page's table
+
+
+def _history(run: JGRun, states: list[dict]) -> dict:
+    """The stored history rows arranged for the run page: the EU line and a
+    table of a few years per state, alphabetical."""
+    rows = _rows(run, "history")
+    if not rows:
+        return {}
+    years = sorted({r["year"] for r in rows})
+    shown = [y for y in HISTORY_YEARS if y in years]
+    if years[-1] not in shown:
+        shown.append(years[-1])
+    by = {(r["country"], r["year"]): r for r in rows}
+    cost_years = [
+        y for y in shown if (by.get(("EU27_2020", y)) or {}).get("net_meur") is not None
+    ]
+    return {
+        "eu": [r for r in rows if r["country"] == "EU27_2020"],
+        "ea": [r for r in rows if r["country"] == "EA21"],
+        "shown": shown,
+        "cost_years": cost_years,
+        "states": [
+            {
+                "country": s["country"],
+                "name": s["name"],
+                "places": [
+                    (by.get((s["country"], y)) or {}).get("places") for y in shown
+                ],
+                "net": [
+                    (by.get((s["country"], y)) or {}).get("net_pct_gdp")
+                    for y in cost_years
+                ],
+            }
+            for s in sorted(states, key=lambda s: s["name"])
+        ],
+    }
 
 
 def _choice(q, name: str, allowed, default: str) -> str:
@@ -195,6 +235,7 @@ def run_detail(request, run_id):
             "has_fiscal": bool(rules),
             "has_supply": bool(supply),
             "has_prices": bool(price),
+            "history": _history(run, states),
             "rules_meta": fiscal.rules(),
         },
     )
@@ -244,6 +285,10 @@ def country(request, run_id, country):
             "schemes": evidence.for_country(country),
             "supply": _row(run, "supply", country),
             "price": _row(run, "prices", country),
+            "history": [
+                r.data
+                for r in JGRow.objects.filter(run=run, table="history", country=country)
+            ],
             "supply_demand": [
                 r.data
                 for r in JGRow.objects.filter(

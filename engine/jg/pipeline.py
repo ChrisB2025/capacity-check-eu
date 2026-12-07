@@ -3,8 +3,8 @@
 ``run(params)`` returns the result tables; ``save(result)`` writes them with
 a manifest to ``data/processed/jg_runs/<run_id>/`` (apart from the capacity
 check's ``runs/``). The run id comes from the parameters, the assumptions,
-the sign-offs and the checksums of every data file read, so the same inputs
-always give the same id. A run is provisional while any assumption it uses
+the sign-offs, the checksums of every data file read and ``METHOD``, so the
+same inputs always give the same id. A run is provisional while any assumption it uses
 lacks a valid sign-off, or a setting departs from a reviewed preset.
 """
 
@@ -22,6 +22,7 @@ from engine.jg import (
     assumptions,
     costing,
     fiscal,
+    history,
     participants,
     prices_jg,
     supply_chain,
@@ -32,6 +33,9 @@ from engine.jg.params import JGParams, from_dict
 from engine.sources._common import PROCESSED_DIR, utc_now
 
 JG_RUNS_DIR = PROCESSED_DIR / "jg_runs"
+# Part of the run id. Change it whenever the tables a run holds change, so a
+# stored run is never reused without them.
+METHOD = "2026-12-07 history"
 DATASETS = [
     "lfsi_sla_a",
     "une_ltu_a",
@@ -65,6 +69,7 @@ TABLES = (
     "costs",
     "fiscal",
     "prices",
+    "history",
     "supply",
     "supply_demand",
     "supply_industries",
@@ -94,14 +99,17 @@ def sources() -> list[dict]:
 def run_id_for(params: JGParams, srcs: list[dict] | None = None) -> str:
     """The id a run with these parameters gets from the current files."""
     srcs = sources() if srcs is None else srcs
-    blob = json.dumps({"params": params.as_dict(), "sources": srcs}, sort_keys=True)
+    blob = json.dumps(
+        {"method": METHOD, "params": params.as_dict(), "sources": srcs},
+        sort_keys=True,
+    )
     return hashlib.sha256(blob.encode()).hexdigest()[:12]
 
 
 def run(params: JGParams, supply: bool = True) -> Result:
     """All tables for ``params``. ``supply=False`` leaves out the supply-chain
-    tables and the price trace (the live preview): the run id and every
-    other table are the same."""
+    tables, the price trace and the history (the live preview): the run id
+    and every other table are the same."""
     groups = participants.groups_table(params)
     part = participants.participants_table(params, groups)
     who = participants.who_table(params, groups)
@@ -110,6 +118,7 @@ def run(params: JGParams, supply: bool = True) -> Result:
     costs = costing.costs_table(params, groups, wage)
     rules = fiscal.fiscal_table(params, part, costs)
     chain = supply_chain.supply_tables(params, costs) if supply else {}
+    past = {"history": history.history_table(params)} if supply else {}
     price = prices_jg.prices_table(params, wage, trace=supply)
     used = participants.used_assumptions(params)
     assumption_table = assumptions.table(used)
@@ -130,6 +139,7 @@ def run(params: JGParams, supply: bool = True) -> Result:
         "run_id": run_id,
         "tool": "jg",
         "engine_version": __version__,
+        "method": METHOD,
         "created": utc_now().isoformat(),
         "params": params.as_dict(),
         "rates": participants.rates(params),
@@ -146,6 +156,7 @@ def run(params: JGParams, supply: bool = True) -> Result:
         "costs": costs,
         "fiscal": rules,
         "prices": price,
+        **past,
         **chain,
         "assumptions": assumption_table,
     }
