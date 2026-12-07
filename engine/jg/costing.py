@@ -56,20 +56,61 @@ COST_ITEMS = (
 
 def _lookups() -> dict[str, data.Lookup]:
     return {
-        "net": data.Lookup(
-            data.frame("earn_nt_net"), ["geo", "currency", "estruct", "ecase", "year"]
+        "net": data.lookup(
+            "earn_nt_net",
+            (
+                "geo",
+                "currency",
+                "estruct",
+                "ecase",
+                "year",
+            ),
         ),
-        "cov": data.Lookup(
-            data.frame("lfsa_ugadra"), ["geo", "regis_es", "duration", "year"]
+        "cov": data.lookup(
+            "lfsa_ugadra",
+            (
+                "geo",
+                "regis_es",
+                "duration",
+                "year",
+            ),
         ),
-        "spr": data.Lookup(
-            data.frame("spr_exp_func"), ["geo", "spfunc", "unit", "year"]
+        "spr": data.lookup(
+            "spr_exp_func",
+            (
+                "geo",
+                "spfunc",
+                "unit",
+                "year",
+            ),
         ),
-        "na": data.Lookup(
-            data.frame("nama_10_gdp"), ["geo", "na_item", "unit", "year"]
+        "na": data.lookup(
+            "nama_10_gdp",
+            (
+                "geo",
+                "na_item",
+                "unit",
+                "year",
+            ),
         ),
-        "dur": data.Lookup(data.frame("lfsa_ugad"), ["geo", "age", "duration", "year"]),
-        "nrr": data.Lookup(_nrr_frame(), ["geo", "month", "year"]),
+        "dur": data.lookup(
+            "lfsa_ugad",
+            (
+                "geo",
+                "age",
+                "duration",
+                "year",
+            ),
+        ),
+        "nrr": data.lookup(
+            "oecd_nrr",
+            ("geo", "month", "year"),
+            (
+                ("income_prev", PREV_EARNINGS),
+                ("soc_ass_benefit", "YES"),
+                ("house_benefit", "NO"),
+            ),
+        ),
     }
 
 
@@ -117,15 +158,6 @@ def tax_rates(lk, geo: str, year: int, wage: float) -> dict:
                 er, tx, y = e0 + w * (e1 - e0), t0 + w * (t1 - t0), y0
                 break
     return {"employer_rate": er, "net_tax_rate": tx, "tax_year": y, "tax_note": note}
-
-
-def _nrr_frame() -> pd.DataFrame:
-    df = data.frame("oecd_nrr")
-    return df[
-        (df["income_prev"] == PREV_EARNINGS)
-        & (df["soc_ass_benefit"] == "YES")
-        & (df["house_benefit"] == "NO")
-    ]
 
 
 def _latest(get, year: int, back: int = 3):

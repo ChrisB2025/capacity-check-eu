@@ -32,6 +32,8 @@ def frame(name: str) -> pd.DataFrame:
 
 def clear_cache() -> None:
     frame.cache_clear()
+    lookup.cache_clear()
+    vacancies_by_geo.cache_clear()
     member_states.cache_clear()
 
 
@@ -115,3 +117,22 @@ class Lookup:
         key = tuple(kw[k] for k in self.keys)
         hit = self._map.get(key)
         return MISSING if hit is None else Value(*hit)
+
+
+@cache
+def lookup(name: str, keys: tuple[str, ...], where: tuple = ()) -> Lookup:
+    """A cached ``Lookup`` on ``frame(name)``, optionally filtered first by
+    ``where``: (column, value) pairs. Building one takes most of a run's
+    time, and the tables do not change while the process runs."""
+    df = frame(name)
+    for col, val in where:
+        df = df[df[col] == val]
+    return Lookup(df, list(keys))
+
+
+@cache
+def vacancies_by_geo() -> dict:
+    """Unadjusted quarterly vacancy counts, split by state once per process."""
+    v = frame("jvs_q_nace2")
+    v = v[v["s_adj"] == "NSA"].dropna(subset=["obs_value"])
+    return {geo: g for geo, g in v.groupby("geo")}

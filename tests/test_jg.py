@@ -416,3 +416,74 @@ def test_stored_rows_equal_engine_and_pages_render(client, settings, users):
     assert lines[1] == f"# {jg_text.label()}"
     r = client.get("/jg/start/?uptake=high&ltu=6")
     assert r.status_code == 302 and "/jg/run/" in r["Location"]
+
+
+# Live preview (stage 3) ---------------------------------------------------
+
+
+def test_params_for_rates_matches_presets_and_falls_back_to_custom():
+    from engine.jg.participants import params_for_rates, preset_rates
+
+    for months in (12, 6):
+        for u, r in preset_rates(months).items():
+            p = params_for_rates(r, months)
+            assert (p.uptake, p.rates) == (u, ())
+            assert p.ltu_months == months or preset_rates(p.ltu_months)[u] == r
+    r = dict(preset_rates(12)["mid"], uemp_pt=0.05)
+    p = params_for_rates(r, 12, wage="median60")
+    assert p.uptake == "custom" and p.wage == "median60"
+    assert dict(p.rates) == {g: round(v, 4) for g, v in r.items()}
+
+
+@pytest.mark.django_db
+def test_preview_and_save_need_access_and_post(client, settings, users):
+    settings.JG_ACCESS = "off"
+    client.force_login(users["member"])
+    for url in ("/jg/explore/", "/jg/explore/preview/", "/jg/explore/save/"):
+        assert client.post(url).status_code == 404, url
+    settings.JG_ACCESS = "login"
+    assert client.get("/jg/explore/preview/").status_code == 405
+    assert client.get("/jg/explore/save/").status_code == 405
+    client.logout()
+    r = client.post("/jg/explore/preview/")
+    assert r.status_code == 302 and "/login/" in r["Location"]
+
+
+def _form(rates_pct: dict, **extra) -> dict:
+    return {**{f"r_{g}": v for g, v in rates_pct.items()}, **extra}
+
+
+@needs_data
+@pytest.mark.django_db
+def test_preview_stores_nothing_and_save_keeps_a_run(client, settings, users):
+    from engine.jg.participants import preset_rates
+    from web.jg.models import JGRow, JGRun
+
+    settings.JG_ACCESS = "login"
+    client.force_login(users["member"])
+    page = client.get("/jg/explore/?uptake=low")
+    assert page.status_code == 200
+    assert "Preview, not saved" in page.content.decode()
+    mid = {g: round(v * 100) for g, v in preset_rates(12)["mid"].items()}
+    custom = dict(mid, uemp_pt=5)
+    r = client.post("/jg/explore/preview/", _form(custom, ltu="12", wage="minimum"))
+    body = r.content.decode()
+    assert r.status_code == 200 and "<html" not in body
+    assert "Your own uptake rates" in body and "custom uptake rates" in body
+    assert JGRun.objects.count() == 0 and JGRow.objects.count() == 0
+
+    # Saving the preset's rates gives the preset's run, not a custom one.
+    r = client.post("/jg/explore/save/", _form(mid, ltu="12"))
+    run = JGRun.objects.get()
+    assert r["Location"].endswith(f"/jg/run/{run.run_id}/")
+    assert run.params["uptake"] == "mid" and not run.user_defined
+    r = client.post(
+        "/jg/explore/save/",
+        _form(custom, ltu="12", wage="median_share", share_pct="55"),
+    )
+    run = JGRun.objects.exclude(params__uptake="mid").get()
+    assert run.user_defined and run.provisional
+    assert run.params["wage_share"] == 0.55
+    assert dict(map(tuple, run.params["rates"]))["uemp_pt"] == 0.05
+    page = client.get(f"/jg/explore/?from={run.run_id}").content.decode()
+    assert 'name="r_uemp_pt" min="0" max="100" step="5" value="5"' in page

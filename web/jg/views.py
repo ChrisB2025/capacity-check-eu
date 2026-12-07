@@ -7,8 +7,9 @@ import csv as csvlib
 
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
-from engine.jg import assumptions
+from engine.jg import assumptions, participants
 from engine.jg import text as jg_text
 from engine.jg.params import (
     GROUP_LABELS,
@@ -34,33 +35,42 @@ def _rows(run: JGRun, table: str) -> list[dict]:
     return [r.data for r in JGRow.objects.filter(run=run, table=table)]
 
 
-def _choice(request, name: str, allowed, default: str) -> str:
-    v = request.GET.get(name, default)
+def _choice(q, name: str, allowed, default: str) -> str:
+    v = q.get(name, default)
     return v if v in allowed else default
 
 
-def _options(request) -> dict:
-    """Wage and non-wage choices from the query string, with defaults."""
-    wage = _choice(request, "wage", WAGES, "minimum")
+def _number(q, name: str, default: float, low: float, high: float) -> float:
+    try:
+        v = float(q.get(name, default))
+    except (TypeError, ValueError):
+        return default
+    return default if v != v else min(max(v, low), high)  # v != v: NaN
+
+
+def _options(q) -> dict:
+    """Wage and non-wage choices from a query string or form, with defaults."""
+    wage = _choice(q, "wage", WAGES, "minimum")
     share = 0.6
     if wage == "median_share":
-        try:
-            share = min(max(round(float(request.GET.get("share", 0.6)), 2), 0.3), 1.0)
-        except ValueError:
-            share = 0.6
+        if "share_pct" in q:  # the explore page's slider, in per cent
+            share = round(_number(q, "share_pct", 60, 30, 100)) / 100
+        else:
+            share = round(_number(q, "share", 0.6, 0.3, 1.0), 2)
     return {
         "wage": wage,
         "wage_share": share,
-        "nonwage": _choice(request, "nonwage", NONWAGE, "mid"),
+        "nonwage": _choice(q, "nonwage", NONWAGE, "mid"),
     }
 
 
-def _params_from(request) -> JGParams:
-    ltu = 6 if request.GET.get("ltu") == "6" else 12
+def _ltu(q) -> int:
+    return 6 if q.get("ltu") == "6" else 12
+
+
+def _params_from(q) -> JGParams:
     return JGParams(
-        uptake=_choice(request, "uptake", PRESETS, "mid"),
-        ltu_months=ltu,
-        **_options(request),
+        uptake=_choice(q, "uptake", PRESETS, "mid"), ltu_months=_ltu(q), **_options(q)
     )
 
 
@@ -72,8 +82,8 @@ def _row(run: JGRun, table: str, country: str) -> dict | None:
 @jg_required
 def overview(request):
     """What the section is, and the EU range across the three presets."""
-    ltu = 6 if request.GET.get("ltu") == "6" else 12
-    opts = _options(request)
+    ltu = _ltu(request.GET)
+    opts = _options(request.GET)
     presets = []
     for u in PRESETS:
         run = bridge.execute(JGParams(uptake=u, ltu_months=ltu, **opts))
@@ -102,7 +112,7 @@ def overview(request):
 @jg_required
 def start(request):
     """A choice from a form or link: run it (or find it) and show it."""
-    run = bridge.execute(_params_from(request))
+    run = bridge.execute(_params_from(request.GET))
     return redirect("jg:run", run_id=run.run_id)
 
 
@@ -244,3 +254,96 @@ def glossary(request):
         for g in jg_text.groups()
     ]
     return render(request, "jg/glossary.html", {"groups": groups})
+
+
+# Live preview ------------------------------------------------------------
+
+
+def _explore_params(q) -> JGParams:
+    """Parameters from the explore form: one rate per group, in per cent."""
+    chosen = {g: round(_number(q, f"r_{g}", 0, 0, 100)) / 100 for g in GROUPS}
+    return participants.params_for_rates(chosen, _ltu(q), **_options(q))
+
+
+def _live_context(params: JGParams) -> dict:
+    """Lay out a preview's rows for the fragment; the engine did the sums."""
+    out = bridge.preview(params)
+    costs = {r["country"]: r for r in out["costs"]}
+    wages = {r["country"]: r for r in out["wages"]}
+    rows = [
+        {**r, "cost": costs.get(r["country"]), "wage": wages.get(r["country"])}
+        for r in out["participants"]
+    ]
+    m = out["manifest"]
+    return {
+        "states": [r for r in rows if r["country"] not in AGGREGATES],
+        "aggs_list": [r for a in AGGREGATES for r in rows if r["country"] == a],
+        "manifest": m,
+        "preview_params": params,
+        "matches_preset": params.uptake != "custom",
+        "uptake_label": UPTAKE_LABELS[params.uptake],
+    }
+
+
+@jg_required
+def explore(request):
+    """Sliders for each group's uptake and the wage and cost choices, with
+    figures that follow them. Nothing is stored until "Save as run"."""
+    q = request.GET
+    start = None
+    if q.get("from"):
+        start = JGRun.objects.filter(run_id=q["from"]).first()
+    if start:
+        p = start.params
+        ltu = p.get("ltu_months", 12)
+        opts = {
+            "wage": p.get("wage", "minimum"),
+            "wage_share": p.get("wage_share", 0.6),
+            "nonwage": p.get("nonwage", "mid"),
+        }
+        chosen = {g: float(start.manifest["rates"][g]) for g in GROUPS}
+    else:
+        ltu = _ltu(q)
+        opts = _options(q)
+        base = JGParams(uptake=_choice(q, "uptake", PRESETS, "mid"), ltu_months=ltu)
+        chosen = participants.rates(base)
+    params = participants.params_for_rates(chosen, ltu, **opts)
+    presets = {
+        str(m): {
+            u: {g: round(r[g] * 100) for g in GROUPS}
+            for u, r in participants.preset_rates(m).items()
+        }
+        for m in (12, 6)
+    }
+    return render(
+        request,
+        "jg/explore.html",
+        {
+            "sliders": [(g, GROUP_LABELS[g], round(chosen[g] * 100)) for g in GROUPS],
+            "ltu": ltu,
+            "opts": opts,
+            "share_pct": round(opts["wage_share"] * 100),
+            "presets": presets,
+            "preset_choices": [(u, UPTAKE_LABELS[u]) for u in PRESETS],
+            "wage_labels": WAGE_LABELS,
+            "nonwage_labels": NONWAGE_LABELS,
+            **_live_context(params),
+        },
+    )
+
+
+@jg_required
+@require_POST
+def preview(request):
+    """The figures for the form as it stands, as an HTML fragment."""
+    return render(
+        request, "jg/_live.html", _live_context(_explore_params(request.POST))
+    )
+
+
+@jg_required
+@require_POST
+def save(request):
+    """Keep the form's choices as a run (or find the run already kept)."""
+    run = bridge.execute(_explore_params(request.POST))
+    return redirect("jg:run", run_id=run.run_id)
