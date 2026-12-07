@@ -106,7 +106,19 @@ def _ecfin_frame(adjusted: bool) -> tuple[pd.DataFrame, str]:
         "value",
         "seasonally_adjusted",
     ]
-    df = pd.read_parquet(path, columns=cols)
+    # Read only the labour rows: the file holds every question (12 million
+    # rows), and reading it whole needs about 1 GB, more than a web worker
+    # has. The same selection as ``ecfin.labour_series``, which still runs.
+    wanted = [
+        [
+            ("survey", "=", survey),
+            ("question", "=", question),
+            ("answer", "=", f"{answer}S" if adjusted else answer),
+            ("seasonally_adjusted", "=", adjusted),
+        ]
+        for survey, (question, answer) in labour.items()
+    ]
+    df = pd.read_parquet(path, columns=cols, filters=wanted)
     lab = ecfin.labour_series(df, labour, adjusted=adjusted)
     lab = lab[lab["country"].isin(EU27)].copy()
     for c in ("survey", "country", "sector", "freq"):
