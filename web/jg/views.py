@@ -4,12 +4,16 @@ tables; nothing here computes a figure."""
 from __future__ import annotations
 
 import csv as csvlib
+import json
+from functools import lru_cache
+from pathlib import Path
 
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from engine.jg import assumptions, evidence, fiscal, participants
+from engine.jg import data as jgdata
 from engine.jg import text as jg_text
 from engine.jg.params import (
     GROUP_LABELS,
@@ -35,6 +39,7 @@ CSV_TABLES = (
     "fiscal",
     "prices",
     "history",
+    "regions",
     "supply",
     "supply_demand",
     "supply_industries",
@@ -51,6 +56,46 @@ def _rows(run: JGRun, table: str) -> list[dict]:
 
 
 HISTORY_YEARS = (2009, 2013, 2015, 2020)  # columns of the run page's table
+
+# The regional map: NUTS 2 outlines (web/tools/build_map.py --regions), and
+# bins of the long-term unemployment rate with the capacity map's blue ramp.
+REGION_MAP_FILE = Path(__file__).parent / "static" / "jg" / "regions_map.json"
+REGION_BINS = (0.0, 0.01, 0.02, 0.03, 0.05, 0.08)
+REGION_COLOURS = ("#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#104281")
+REGION_LABELS = ("under 1%", "1 to 2%", "2 to 3%", "3 to 5%", "5 to 8%", "8% or more")
+
+
+@lru_cache(maxsize=1)
+def _region_map() -> dict:
+    return json.loads(REGION_MAP_FILE.read_text(encoding="utf-8"))
+
+
+def _region_rows(run: JGRun, country: str | None = None) -> list[dict]:
+    names = _region_map()["names"]
+    qs = JGRow.objects.filter(run=run, table="regions")
+    if country:
+        qs = qs.filter(country=country)
+    return [
+        {
+            **r.data,
+            "name": names.get(r.data["region"], r.data["region"]),
+            "state": jgdata.name(r.data["country"]),
+        }
+        for r in qs
+    ]
+
+
+def _by_rate(rows: list[dict]) -> list[dict]:
+    return sorted(
+        rows, key=lambda r: (r["ltu_rate"] is None, -(r["ltu_rate"] or 0), r["name"])
+    )
+
+
+def _colour(rate) -> str | None:
+    if rate is None:
+        return None
+    band = max(i for i, b in enumerate(REGION_BINS) if rate >= b)
+    return REGION_COLOURS[band]
 
 
 def _history(run: JGRun, states: list[dict]) -> dict:
@@ -236,6 +281,7 @@ def run_detail(request, run_id):
             "has_supply": bool(supply),
             "has_prices": bool(price),
             "history": _history(run, states),
+            "top_regions": _by_rate(_region_rows(run))[:10],
             "rules_meta": fiscal.rules(),
         },
     )
@@ -289,6 +335,7 @@ def country(request, run_id, country):
                 r.data
                 for r in JGRow.objects.filter(run=run, table="history", country=country)
             ],
+            "regions": _by_rate(_region_rows(run, country)),
             "supply_demand": [
                 r.data
                 for r in JGRow.objects.filter(
@@ -477,3 +524,41 @@ def save(request):
     """Keep the form's choices as a run (or find the run already kept)."""
     run = bridge.execute(_explore_params(request.POST))
     return redirect("jg:run", run_id=run.run_id)
+
+
+@jg_required
+def regions_page(request, run_id):
+    """The regional map: long-term unemployment by NUTS 2 region."""
+    run = get_object_or_404(JGRun, run_id=run_id)
+    rows = _region_rows(run)
+    if not rows:
+        raise Http404
+    m = _region_map()
+    by = {r["region"]: r for r in rows}
+    shapes = [
+        {
+            "d": d,
+            "row": by.get(code),
+            "fill": _colour((by.get(code) or {}).get("ltu_rate")),
+        }
+        for code, d in m["paths"].items()
+    ]
+    return render(
+        request,
+        "jg/regions.html",
+        {
+            "run": run,
+            "p": run.params,
+            "uptake_label": UPTAKE_LABELS.get(run.params["uptake"], ""),
+            "viewbox": m["viewBox"],
+            "map_source": m["source"],
+            "shapes": shapes,
+            "legend": list(zip(REGION_COLOURS, REGION_LABELS, strict=True)),
+            "rows": _by_rate(rows),
+            "off_map": sorted(
+                (r for r in rows if r["region"] not in m["paths"]),
+                key=lambda r: r["name"],
+            ),
+            "no_figure": sorted((n, c) for c, n in m["names"].items() if c not in by),
+        },
+    )

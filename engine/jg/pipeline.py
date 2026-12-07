@@ -25,6 +25,7 @@ from engine.jg import (
     history,
     participants,
     prices_jg,
+    regions,
     supply_chain,
     wages,
 )
@@ -35,7 +36,7 @@ from engine.sources._common import PROCESSED_DIR, utc_now
 JG_RUNS_DIR = PROCESSED_DIR / "jg_runs"
 # Part of the run id. Change it whenever the tables a run holds change, so a
 # stored run is never reused without them.
-METHOD = "2026-12-07 history"
+METHOD = "2026-12-07 regions"
 DATASETS = [
     "lfsi_sla_a",
     "une_ltu_a",
@@ -58,6 +59,7 @@ DATASETS = [
     "ameco",
     "ilc_li01",
     "earn_ses_pub1s",
+    "lfst_r_lfu2ltu",
     "earn_ses_pub1n",
 ]
 TABLES = (
@@ -70,6 +72,7 @@ TABLES = (
     "fiscal",
     "prices",
     "history",
+    "regions",
     "supply",
     "supply_demand",
     "supply_industries",
@@ -156,6 +159,7 @@ def run(params: JGParams, supply: bool = True) -> Result:
         "costs": costs,
         "fiscal": rules,
         "prices": price,
+        "regions": regions.regions_table(params),
         **past,
         **chain,
         "assumptions": assumption_table,

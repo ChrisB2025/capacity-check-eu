@@ -1,0 +1,67 @@
+{% extends "jg/base.html" %}{% load fmt jg_explain %}
+{% block title %}Where places would be needed, run {{ run.run_id }}{% endblock %}
+{% block content %}
+{% include "jg/_provisional.html" %}
+<header class="mb-6">
+  <p class="text-sm text-stone-500"><a class="underline" href="{% url 'jg:run' run.run_id %}">Run {{ run.run_id }}</a> &middot; {{ uptake_label }}</p>
+  <h1 class="mt-1 text-2xl font-semibold">Where places would be needed</h1>
+  <div class="mt-2 max-w-3xl space-y-2 text-sm text-stone-700">
+    <p>People unemployed for 12 months or more, as a share of the active population, in each {% jg_term "nuts-2-region" "region" %} of the member states. They are the one group Eurostat publishes by region, and every preset offers all of them a place, so this is where places for the long-term unemployed would be needed. The other groups (shorter unemployment, part-timers who want more hours, people not seeking) are not split by region.</p>
+    {% if p.ltu_months == 6 %}<p>This run counts people unemployed 6 months or more as long-term; the regional figures cover 12 months or more only.</p>{% endif %}
+  </div>
+</header>
+
+<figure>
+  <svg viewBox="{{ viewbox }}" class="h-auto w-full max-w-3xl" role="img" aria-label="Map of the long-term unemployment rate by region. The figures are in the table below.">
+    {% for s in shapes %}
+      {% if s.fill %}
+        <a href="{% url 'jg:country' run.run_id s.row.country %}#regions"><path d="{{ s.d }}" fill="{{ s.fill }}" stroke="#fafaf9" stroke-width="0.5"><title>{{ s.row.name }} ({{ s.row.state }}): {{ s.row.ltu_rate|pct:1 }}, {{ s.row.ltu_persons|num }} people, {{ s.row.year }}{% if s.row.flag %} (flag {{ s.row.flag }}){% endif %}</title></path></a>
+      {% else %}
+        <path d="{{ s.d }}" fill="#e7e5e4" stroke="#fafaf9" stroke-width="0.5"><title>No figure published</title></path>
+      {% endif %}
+    {% endfor %}
+  </svg>
+  <figcaption class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-600">
+    <span class="text-stone-500">Unemployed 12 months or more, share of the active population:</span>
+    {% for colour, label in legend %}<span class="flex items-center gap-1"><span class="inline-block h-3 w-4 rounded-sm" style="background: {{ colour }}"></span>{{ label }}</span>{% endfor %}
+    <span class="flex items-center gap-1"><span class="inline-block h-3 w-4 rounded-sm" style="background: #e7e5e4"></span>no figure</span>
+  </figcaption>
+</figure>
+{% if off_map %}<p class="mt-3 text-sm text-stone-700">Not on the map (outermost regions): {% for r in off_map %}{{ r.name }} ({{ r.state }}) {{ r.ltu_rate|pct:1 }}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>{% endif %}
+
+<section class="mt-8">
+  <h2 class="text-lg font-semibold">Every region, highest rate first</h2>
+  <div class="mt-3 overflow-x-auto rounded border border-stone-200 bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
+        <tr>
+          <th class="px-3 py-2">Region</th>
+          <th class="px-3 py-2">Member state</th>
+          <th class="px-3 py-2 text-right">Rate</th>
+          <th class="px-3 py-2 text-right">People</th>
+          <th class="px-3 py-2 text-right">Places</th>
+          <th class="px-3 py-2 text-right">Share of the state's</th>
+          <th class="px-3 py-2 text-right">Year</th>
+          <th class="px-3 py-2">Reliability {% jg_term "low-reliability" "" %}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+      {% for r in rows %}
+        <tr>
+          <td class="px-3 py-1.5">{{ r.name }} <span class="text-xs text-stone-500">{{ r.region }}</span></td>
+          <td class="px-3 py-1.5"><a class="underline" href="{% url 'jg:country' run.run_id r.country %}#regions">{{ r.state }}</a></td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ r.ltu_rate|pct:1 }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ r.ltu_persons|num }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ r.places|num }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ r.share_of_state|pct }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ r.year }}</td>
+          <td class="px-3 py-1.5 text-xs text-stone-500">{% if "u" in r.flag %}low reliability{% endif %}{% if "b" in r.flag %}{% if "u" in r.flag %}, {% endif %}break in series{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if no_figure %}<p class="mt-2 text-xs text-stone-500">No figure published in the last five years: {% for name, code in no_figure %}{{ name }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+  <p class="mt-2 text-xs text-stone-500">Eurostat, regional labour force survey (lfst_r_lfu2ltu), NUTS 2024, ages 15 to 74, latest year up to {{ p.year }} with a figure. Places: the people unemployed 12 months or more times this run's uptake rate for them. Share of the state's: of the long-term unemployed in the state's regions with a figure. Boundaries: {{ map_source }}</p>
+</section>
+{% endblock %}

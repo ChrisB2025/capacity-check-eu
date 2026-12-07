@@ -844,3 +844,49 @@ def test_history_sections_render(client, settings, users):
     assert 'id="history"' in page and "2009" in page
     r = client.get(f"/jg/run/{run.run_id}/csv/history.csv")
     assert r.status_code == 200 and b"history_note" in r.content
+
+
+@needs_data
+def test_regions_add_up_to_about_the_national_figure():
+    from engine.jg import regions
+
+    params = JGParams(uptake="low")
+    r = regions.regions_table(params)
+    assert set(r["country"]) == set(params.countries)
+    assert r["region"].str.len().eq(4).all() and r["region"].is_unique
+    assert (r["places"] == r["ltu_persons"]).all()  # every preset: rate 1
+    share = r.groupby("country")["share_of_state"].sum()
+    assert share.round(6).eq(1).all()
+    groups = participants.groups_table(params).set_index(["country", "group"])
+    national = groups["persons"].xs("une_12plus", level="group")
+    ratio = r.groupby("country")["ltu_persons"].sum() / national
+    # Suppressed small regions make the sum fall short (Germany about 83%).
+    assert ratio.between(0.75, 1.1).all(), ratio.sort_values().head()
+    assert ratio[["FR", "IT", "ES"]].between(0.95, 1.05).all()
+
+
+def test_region_map_covers_every_region_in_the_data():
+    import json as js
+
+    names = js.loads(
+        (
+            Path(__file__).resolve().parents[1] / "web/jg/static/jg/regions_map.json"
+        ).read_text(encoding="utf-8")
+    )["names"]
+    assert len(names) == 244 and "ITF3" in names and "FRY5" in names
+
+
+@needs_data
+def test_regions_page_renders(client, settings, users):
+    from web.jg import bridge
+
+    settings.JG_ACCESS = "login"
+    client.force_login(users["member"])
+    run = bridge.execute(JGParams(uptake="mid"))
+    page = client.get(f"/jg/run/{run.run_id}/regions/").content.decode()
+    assert "<svg" in page and "Campania" in page and "Not on the map" in page
+    page = client.get(f"/jg/run/{run.run_id}/").content.decode()
+    assert 'id="regions"' in page
+    page = client.get(f"/jg/run/{run.run_id}/country/IT/").content.decode()
+    assert 'id="regions"' in page and "Sicilia" in page
+    assert client.get(f"/jg/run/{run.run_id}/csv/regions.csv").status_code == 200

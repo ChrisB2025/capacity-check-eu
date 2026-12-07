@@ -36,8 +36,12 @@ GEOS = EU27 + AGGREGATES
 FIRST_YEAR = 2009
 
 
-def _filtered(df: pd.DataFrame, **eq) -> pd.DataFrame:
-    keep = df["geo"].isin(GEOS)
+def _filtered(df: pd.DataFrame, regions: bool = False, **eq) -> pd.DataFrame:
+    geo = df["geo"].astype(str)
+    if regions:  # NUTS 2 regions of the member states
+        keep = (geo.str.len() == 4) & geo.str[:2].isin(EU27)
+    else:
+        keep = geo.isin(GEOS)
     for col, allowed in eq.items():
         allowed = (allowed,) if isinstance(allowed, str) else allowed
         keep &= df[col].isin(allowed)
@@ -59,6 +63,7 @@ def _load(
     annual: bool = True,
     label: str | None = None,
     note: str = "",
+    regions: bool = False,
 ) -> eurostat.Result:
     """Fetch, filter, record and write ``jg_<code>.parquet``."""
     dataset = label or code
@@ -71,12 +76,12 @@ def _load(
         force=force,
     )
     df = eurostat.read_sdmx_csv(raw.path)
-    df = _filtered(df, **(filters or {}))
+    df = _filtered(df, regions, **(filters or {}))
     if annual:
         df = _annual(df, first)
     if df.empty:
         raise SourceError(f"{code}: no rows left after filtering")
-    missing = sorted(set(EU27) - set(df["geo"]))
+    missing = sorted(set(EU27) - set(df["geo"].astype(str).str[:2]))
     flags = eurostat.flag_summary(df)
     record(raw, PUBLISHER, LICENCE, f"{note or 'EU27 and aggregates'}: {flags}")
     out = write_parquet(df, f"jg_{code}", [raw], filter=note or "EU27 and aggregates")
@@ -330,6 +335,20 @@ def low_wage_by_activity(force=False):
     )
 
 
+def ltu_regions(force=False):
+    """Long-term unemployment (12 months or more) by NUTS 2 region (NUTS
+    2024): rate in the active population and thousands of people."""
+    return _load(
+        "lfst_r_lfu2ltu",
+        force,
+        sdmx_key="A.TOTAL.T.Y15-74.PC_ACT+THS_PER.",
+        filters={"isced11": "TOTAL", "sex": "T", "age": "Y15-74"},
+        first=2015,
+        note="NUTS 2 regions of the member states, ages 15 to 74",
+        regions=True,
+    )
+
+
 def loaders(force: bool) -> dict[str, Callable[[], object]]:
     return {
         "jg_lfsi_sla_a": lambda: slack(force),
@@ -353,6 +372,7 @@ def loaders(force: bool) -> dict[str, Callable[[], object]]:
         "jg_ilc_li01": lambda: poverty_line(force),
         "jg_earn_ses_pub1s": lambda: low_wage_share(force),
         "jg_earn_ses_pub1n": lambda: low_wage_by_activity(force),
+        "jg_lfst_r_lfu2ltu": lambda: ltu_regions(force),
         "jg_oecd_nrr": lambda: _oecd_nrr(force),
         "jg_ameco": lambda: _ameco(force),
     }

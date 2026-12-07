@@ -12,6 +12,7 @@ urlpatterns = [
     path("explore/save/", views.save, name="save"),
     path("run/<str:run_id>/", views.run_detail, name="run"),
     path("run/<str:run_id>/country/<str:country>/", views.country, name="country"),
+    path("run/<str:run_id>/regions/", views.regions_page, name="regions"),
     path("run/<str:run_id>/csv/<str:table>.csv", views.csv, name="csv"),
     path("assumptions/", views.assumption_list, name="assumptions"),
     path("evidence/", views.evidence_page, name="evidence"),

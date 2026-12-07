@@ -311,3 +311,13 @@ Each entry is a judgement call **for Chris to confirm**.
 **Today's euro area in every year,** as the aggregates are sums of today's 21 states. Supply chains and prices stay for the latest year only (one input-output table).
 
 **A method stamp in the run id** (`pipeline.METHOD`): a stored run is reused only while its parameters, files and the set of tables it holds are unchanged. Every run id changed once; no figure did.
+
+## 7 December 2026: Job Guarantee modeller, stage 8b (regions)
+
+Each entry is a judgement call **for Chris to confirm**.
+
+**Long-term unemployment by NUTS 2 region** (`lfst_r_lfu2ltu`, NUTS 2024, ages 15 to 74), table `regions` on every run, a map page (`/jg/run/<id>/regions/`), a top ten on the run page and each state's regions on its country page. It is the only one of the six groups Eurostat publishes by region, so the page says these are places for the long-term unemployed, not all places. Highest in 2025: Ceuta, Melilla and Mayotte (15 to 16% of the active population), then Dytiki Ellada (10%), Guadeloupe, Campania (8.1%) and Sicilia (7.6%).
+
+**Suppressed regions.** A region whose latest figure is suppressed falls back to its latest figure within four years, with the year shown; with none, it is grey on the map and listed. Where many small regions are suppressed the regions add up to less than the national figure: Germany about 83%, Poland about 90%; France, Italy and Spain within 5%.
+
+**Map** from Eurostat GISCO NUTS 2024 at 1:20 million (`web/tools/build_map.py --regions`), rounded to whole kilometres (77 KB). The eight outermost regions outside the map frame are listed under it. Colours: six bands of the rate (under 1%, 1 to 2, 2 to 3, 3 to 5, 5 to 8, 8% or more) on the capacity map's blue ramp.
