@@ -1,7 +1,8 @@
 """Sign-in for MML EU members, handed over from the MML EU Workspace.
 
 MML Europe's signed-in area shows Active members a "Labs" link. It redirects
-here (``/sso/?t=...``) with a token signed with a secret both services hold
+here (``/sso/?t=...``, optionally ``&next=/jg/`` to open one tool) with a
+token signed with a secret both services hold
 (``SSO_SHARED_SECRET`` here, ``LABS_SHARED_SECRET`` there), valid for
 ``SSO_MAX_AGE`` seconds. The token carries no personal data: an opaque id,
 stable per member, and the audience. Each member gets a non-staff account

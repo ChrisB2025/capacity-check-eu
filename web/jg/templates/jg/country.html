@@ -73,7 +73,7 @@
     <dt class="text-stone-600">Balance, {{ fiscal.fiscal_year|floatformat:0 }} {% jg_term "reference-values" "" %}</dt><dd class="text-right tabular-nums">{{ fiscal.deficit_pct_gdp|balance }} of GDP</dd>
     <dt class="text-stone-600">With this run's net cost added</dt><dd class="text-right tabular-nums font-medium">{{ fiscal.deficit_with_jg_pct_gdp|balance }} of GDP</dd>
     <dt class="text-stone-600">Debt</dt><dd class="text-right tabular-nums">{{ fiscal.debt_pct_gdp|pct }} of GDP</dd>
-    <dt class="text-stone-600">Excessive deficit procedure</dt><dd class="text-right">{% if fiscal.edp %}Yes, since {{ fiscal.edp_opened }}{% else %}No{% endif %}</dd>
+    <dt class="text-stone-600">Excessive deficit procedure {% jg_term "excessive-deficit-procedure" "" %}</dt><dd class="text-right">{% if fiscal.edp %}Yes, since {{ fiscal.edp_opened }}{% else %}No{% endif %}</dd>
     <dt class="text-stone-600">Net expenditure counted {% jg_term "net-expenditure" "" %}</dt><dd class="text-right tabular-nums">{{ fiscal.net_expenditure_lower_pct_gdp|pct:2 }} to {{ fiscal.net_expenditure_upper_pct_gdp|pct:2 }} of GDP</dd>
     <dt class="text-stone-600">Defence escape clause {% jg_term "defence-escape-clause" "" %}</dt><dd class="text-right">{% if fiscal.defence_clause %}Active: up to {{ fiscal.defence_clause_max_pct_gdp|pct:1 }} of GDP a year for defence{% else %}Not active{% endif %}</dd>
     <dt class="text-stone-600">NAWRU, {{ fiscal.nawru_year|floatformat:0 }} {% jg_term "nawru" "" %}</dt><dd class="text-right tabular-nums">{{ fiscal.nawru_rate|pct:1 }} ({{ fiscal.nawru_persons|hundreds }} people); unemployment {{ fiscal.unemployment_rate_ameco|pct:1 }}</dd>

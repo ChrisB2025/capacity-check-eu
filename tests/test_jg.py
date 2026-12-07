@@ -785,3 +785,10 @@ def test_price_sections_render(client, settings, users):
         {f"r_{g}": 50 for g in GROUPS} | {"ltu": "12", "wage": "median60"},
     )
     assert "Pay bill rise" in r.content.decode()
+
+
+def test_method_note_exists_and_has_no_dashes():
+    note = Path(__file__).resolve().parents[1] / "docs" / "jg" / "method-note.md"
+    text_ = note.read_text(encoding="utf-8")
+    assert "rules-bound issuers of the euro" in text_
+    assert "–" not in text_ and "—" not in text_

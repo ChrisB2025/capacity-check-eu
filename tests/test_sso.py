@@ -77,3 +77,11 @@ def test_closed_without_a_secret(client, settings):
 def test_login_page_points_members_to_labs(client, settings):
     settings.PUBLIC_READ_ONLY = False
     assert "Labs in the MML EU Workspace" in client.get("/login/").content.decode()
+
+
+def test_next_opens_a_local_path_only(client, sso_on):
+    r = client.get(f"/sso/?t={token()}&next=/jg/")
+    assert r.status_code == 302 and r["Location"] == "/jg/"
+    for bad in ("https://evil.example/", "//evil.example/", "/\evil.example"):
+        r = client.get("/sso/", {"t": token(), "next": bad})
+        assert r.status_code == 302 and r["Location"] == "/", bad

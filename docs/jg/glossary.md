@@ -16,6 +16,16 @@ A standing public offer of paid work, at a set wage and with normal employment r
 
 *Source.* [MMTUK, A counter-inflationary Job Guarantee for the United Kingdom (February 2026)](https://mmtuk.pages.dev/Research/Job_Guarantee/20260222-A_counter-inflationary_job_guarantee_for_the_UK-v1.pdf): sections 2 and 5, design features and what qualifies as a Job Guarantee job.
 
+### Provisional
+
+A run whose figures rest on something not yet reviewed: an assumption without a named reviewer's sign-off, an uptake rate or wage share the reader set, or the list of what the places buy.
+
+*Why it matters.* Every figure can be traced, but not every choice behind it has been checked by someone outside the project. The page says which.
+
+*Limit.* A sign-off lapses as soon as the assumption's value or wording changes.
+
+*Source.* [Capacity Check Europe, Job Guarantee modeller method note](https://github.com/ChrisB2025/capacity-check-eu/blob/main/docs/jg/method-note.md): section Reproducibility.
+
 ## Who could take a place
 
 ### Labour market slack
@@ -189,6 +199,16 @@ The EU Treaty's thresholds: a government deficit of 3% of GDP and government deb
 *Limit.* Adding a first-year net cost to last year's deficit is a sum for comparison, not a forecast: budgets, growth and the cost itself change.
 
 *Source.* [Protocol (No 12) on the excessive deficit procedure](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:12016E/PRO/12): Article 1.
+
+### Excessive deficit procedure
+
+The Council's procedure for a state whose deficit is above 3% of GDP (or whose debt above 60% is not falling fast enough): it sets a path and deadlines to correct it.
+
+*Why it matters.* A state under the procedure has the least room to add spending under the rules, so the page shows which states are under it and since when.
+
+*Limit.* Fines are for euro states only; for every state the Council can suspend some EU funding. The list is kept by hand and dated.
+
+*Source.* [European Commission, Excessive deficit procedures, overview](https://economy-finance.ec.europa.eu/economic-and-fiscal-governance/stability-and-growth-pact/corrective-arm-excessive-deficit-procedure/excessive-deficit-procedures-overview_en): the corrective arm of the Stability and Growth Pact.
 
 ### Net expenditure
 
