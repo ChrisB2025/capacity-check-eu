@@ -10,6 +10,7 @@ groups:
   - Young people
   - The fiscal rules
   - Pay and poverty
+  - Where the spending lands
 
 terms:
   - slug: job-guarantee
@@ -410,3 +411,22 @@ terms:
       name: Eurostat, At-risk-of-poverty thresholds (ilc_li01)
       detail: single person, 60% of median equivalised income
       url: https://ec.europa.eu/eurostat/databrowser/view/ilc_li01/default/table
+
+  - slug: supply-chain
+    term: Where the spending lands
+    group: Where the spending lands
+    definition: >-
+      The output industries must produce, at home and abroad, for what the
+      places buy and what participants spend, worked out with the capacity
+      check's input-output model, and the jobs that output takes.
+    why: >-
+      A Job Guarantee is mostly wages, but its purchases and the extra
+      spending still meet industries that may be short of workers. This is
+      where it could add to pressure on prices.
+    caveat: >-
+      The list of purchases is a proposal. Many service industries have no
+      shortage survey, so their jobs are unrated.
+    source:
+      name: Eurostat, FIGARO inter-country input-output tables
+      detail: the capacity check's model, edition and reference year as in its runs
+      url: https://ec.europa.eu/eurostat/web/esa-supply-use-input-tables/database

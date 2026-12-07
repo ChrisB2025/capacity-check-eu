@@ -1,0 +1,40 @@
+# What a Job Guarantee's non-wage costs buy, for the supply-chain link to the
+# capacity check (engine/jg/supply_chain.py). A judgement for review: no
+# European scheme publishes a breakdown this fine. Shares are of the
+# non-wage cost and add up to 1.
+#
+# staff: supervisors, coordinators and administrators. They are employed
+# directly, like the participants, so their cost is not a purchase from any
+# industry and stays out of the demand vector (the page says so).
+#
+# Each purchase line names a FIGARO product and the final demand category
+# whose origin pattern splits it between home, the rest of the EU and the
+# rest of the world: P51G (investment) for equipment and works, P3_S13
+# (government consumption) for services. Where the state's own column has
+# no such purchases the capacity check's fallback applies (all final demand,
+# then domestic), and the run's table says which was used.
+#
+# Plain British English, no en or em dashes.
+status: proposed
+proposed_by: Engine default, 7 Dec 2026
+confirmed_by:
+confirmed_on:
+
+staff: 0.40
+
+lines:
+  - {code: C16, share: 0.03, basis: P51G, label: Wood products (building materials, tools for green work)}
+  - {code: C22, share: 0.02, basis: P51G, label: Rubber and plastic products}
+  - {code: C25, share: 0.05, basis: P51G, label: Fabricated metal products (tools)}
+  - {code: C28, share: 0.04, basis: P51G, label: Machinery and equipment}
+  - {code: C29, share: 0.04, basis: P51G, label: Vans and other vehicles}
+  - {code: C26, share: 0.03, basis: P51G, label: Computers and electronics}
+  - {code: F, share: 0.09, basis: P51G, label: Construction (fitting out premises, small works)}
+  - {code: L, share: 0.07, basis: P3_S13, label: Premises (rent)}
+  - {code: D35, share: 0.04, basis: P3_S13, label: Energy}
+  - {code: H49, share: 0.04, basis: P3_S13, label: Transport}
+  - {code: N77, share: 0.04, basis: P3_S13, label: Equipment hire}
+  - {code: N80-82, share: 0.04, basis: P3_S13, label: Office, cleaning and security services}
+  - {code: J62_63, share: 0.03, basis: P3_S13, label: IT services}
+  - {code: K65, share: 0.02, basis: P3_S13, label: Insurance}
+  - {code: P85, share: 0.02, basis: P3_S13, label: Training}

@@ -257,3 +257,21 @@ Each entry is a judgement call **for Chris to confirm**.
 **Poverty line.** Net pay in a place against Eurostat's at-risk-of-poverty threshold for a single adult. At the minimum wage, nine states fall below it (Bulgaria, Cyprus, Estonia, Croatia, Luxembourg, Latvia, Malta, Slovenia, Slovakia); Austria is just above it.
 
 **Evidence.** `engine/jg/evidence.yaml`: TZCLD (net cost EUR 11,300 to 13,700 per full-time job, 40 to 50% of gross; made permanent 30 November 2026), Marienthal (EUR 29,841 gross a participant; net public cost about EUR 237 a month in the 2026 evaluation), Germany's section 16i, Berlin's Solidarisches Grundeinkommen, Wallonia's TerritoiR'ES, Hungary's public works as what a Job Guarantee is not, and SURE, the Commission study and the ESF+ call as EU precedents. Shown beside the figures, never used in one. Berlin and Wallonia are `unconfirmed` (cost figures conflict or are missing).
+
+## 7 December 2026: Job Guarantee modeller, stage 5 (where the spending lands)
+
+Each entry is a judgement call **for Chris to confirm**.
+
+**Two refactors, no change to the capacity check.** `shock.spend_vector` (the purchase-to-demand step) and `pipeline.assess` (steps 3 to 7) are now functions the Job Guarantee modeller calls. The capacity check's fixed set gives identical results. The membership masks in `assess` are now computed once instead of line by line: the same elements in the same order, so identical sums, and its fixed set runs in half the time.
+
+**What goes in.** The wages buy nothing from industry: the work is the Job Guarantee's own output. What goes in is (a) the non-wage costs less a 40% staff share, split by a proposed list in `engine/jg/purchases.yaml` (tools, materials, vehicles, premises, energy, transport, hire, office services, IT, insurance, training), each split between home and abroad by the capacity check's own rule; and (b) participants' extra spending (90% of their gain in net income), spread like the state's household consumption in FIGARO. All 27 programmes run at once, as in the capacity check's "simultaneous" setting.
+
+**The list of purchases is a proposal.** `status: proposed`: every saved run says so in its provisional reasons until it is reviewed.
+
+**Unrated jobs.** Much of the spending lands on property, retail, food and other services with no business survey answer on shortage, so 36% to 66% of each state's extra jobs are unrated and every grade is "poor". The capacity check's grade rule is used unchanged; the page explains it.
+
+**Result, for reading only (2025, middle uptake, minimum wage).** About EUR 159 billion a year of purchases and participants' spending across the EU, needing about 1.7 million extra jobs (0.16 per place); a median of 45% of them on lines rated tight or binding.
+
+**Where participants could move on to.** Each state's page lists its industries where firms report labour shortage above the usual level: the capacity check's own measure, as the buffer stock's exit route.
+
+**Live preview.** Leaves the supply chain out (`pipeline.run(params, supply=False)`); the run id is unchanged, and saved runs have it.

@@ -360,3 +360,27 @@ assumptions:
       url: https://ec.europa.eu/eurostat/databrowser/view/ilc_li01/default/table
       detail: one adult, 60% of median equivalised net income, euros
     set_by: Engine default, 7 Dec 2026
+
+  - key: supply_chain
+    group: Where the spending lands
+    label: What the places buy and how it reaches industries
+    kind: method
+    unit: million euros of final demand
+    value: non-wage costs less the staff share, split by engine/jg/purchases.yaml, plus participants' extra spending spread like household consumption, through the capacity check's input-output model with all 27 programmes at once
+    description: >-
+      The wages buy nothing from industry: the work done is the Job
+      Guarantee's own output. What the non-wage costs buy (tools, materials,
+      premises, energy, transport, services) follows a proposed list kept in
+      engine/jg/purchases.yaml; supervisors and administrators are employed
+      directly and left out. Participants spend most of their gain in income,
+      spread across products and countries as the state's households spend
+      now (FIGARO). The capacity check's model then gives the output needed
+      in every industry and country, the extra jobs, and its shortage
+      ratings, with the same thresholds. Industries without a business
+      survey answer on shortage (property, trade, public services) stay
+      unrated, which is why the data quality grades are low.
+    source:
+      name: Eurostat, FIGARO inter-country input-output tables, and the capacity check's method
+      url: https://github.com/ChrisB2025/capacity-check-eu/blob/main/docs/decisions.md
+      detail: entry of 7 December 2026, stage 5
+    set_by: Engine default, 7 Dec 2026

@@ -172,8 +172,10 @@ class Model:
         )
 
 
-def model(edition: str, year: int) -> Model:
-    """Load the cached model, building the cache from the table if needed."""
+def model(edition: str, year: int, mmap: bool = False) -> Model:
+    """Load the cached model, building the cache from the table if needed.
+    ``mmap`` maps the Leontief inverse read-only instead of reading it into
+    memory (the Job Guarantee modeller uses it in the web workers)."""
     npy, meta = _cache_paths(edition, year)
     extra = npy.with_name(npy.stem + "_fd.npz")
     if not (npy.exists() and meta.exists() and extra.exists()):
@@ -195,7 +197,7 @@ def model(edition: str, year: int) -> Model:
         year,
         info["economies"],
         info["industries"],
-        np.load(npy),
+        np.load(npy, mmap_mode="r" if mmap else None),
         x,
         F,
         cols,
