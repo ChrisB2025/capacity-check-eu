@@ -275,3 +275,17 @@ Each entry is a judgement call **for Chris to confirm**.
 **Where participants could move on to.** Each state's page lists its industries where firms report labour shortage above the usual level: the capacity check's own measure, as the buffer stock's exit route.
 
 **Live preview.** Leaves the supply chain out (`pipeline.run(params, supply=False)`); the run id is unchanged, and saved runs have it.
+
+## 7 December 2026: Job Guarantee modeller, stage 6 (prices)
+
+Each entry is a judgement call **for Chris to confirm**.
+
+**Zero at the minimum wage, by construction.** A place paying the floor already in force (the statutory minimum, or 60% of the median where there is none) makes no employer raise pay, so no cost rise passes into prices through wages. The page says so instead of showing a row of zeros as a finding.
+
+**Above the floor: who gets a rise.** Eurostat publishes the share of employees under the low-pay line (two thirds of the national median) by industry section (Structure of Earnings Survey 2022), not the spread of their pay. They are taken as spread evenly from the floor to the line; each one paid less than a place is raised to it. Nobody above the line is counted (a lower bound when a place pays more than the line). Pay bill rise = share affected times average rise over the national median wage. No productivity offset: a one-off change in the price level.
+
+**Traced through supply chains.** `engine/prices.py`, a port of the UK resource check's price model to FIGARO: the 27 states' 64 industries solved together (1,728 lines), imports from outside the EU at unchanged prices, full pass-through (an upper end, the `price_pass_through` assumption), every state's floor at once, each state's household basket from FIGARO's household column (basic prices; real estate includes imputed rent). The model is built once into `data/processed/prices_2026_y2024.npz` (the price cache, 24 MB), which must be copied to the server: building it needs more memory than a web worker has.
+
+**Result, for reading only (2025, 60% of the median everywhere).** EU household prices up about 0.05%; the largest is Estonia, about 0.35%, where a place pays a third more than the minimum wage and a fifth of employees are low paid. Cost pass-through estimates, not an inflation forecast.
+
+**Live preview** shows each state's pay bill rise (the formula), not the trace.

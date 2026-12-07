@@ -14,6 +14,7 @@
   <a href="#rules" class="underline">Beside the EU fiscal rules</a>
   <a href="#poverty" class="underline">Pay and the poverty line</a>
   <a href="#supply" class="underline">Where the spending lands</a>
+  <a href="#prices" class="underline">Prices</a>
   <a href="#young" class="underline">Young people and graduates</a>
   <a href="#assumptions" class="underline">Assumptions used</a>
   <a href="#downloads" class="underline">Downloads and sources</a>
@@ -252,6 +253,46 @@
     </table>
   </div>
   <p class="mt-2 text-xs text-stone-500">Spending: what the places buy (non-wage costs less the staff share) plus participants' extra spending. Extra jobs: persons employed across the EU to produce what is bought, at today's output per person. Ratings as in the capacity check, with the same model and thresholds.</p>
+</section>{% endif %}
+
+{% if has_prices %}<section id="prices" class="mt-10">
+  <h2 class="text-lg font-semibold">Prices {% jg_term "price-effect" "" %}</h2>
+  <div class="mt-2 max-w-3xl space-y-2 text-sm text-stone-700">
+    {% if p.wage == "minimum" %}<p><strong>Zero by construction.</strong> A place pays the minimum wage already in force, so no employer has to raise pay to keep staff, and no cost rise passes into prices through wages. Choose a higher wage to see the effect.</p>{% else %}<p>A place paying more than the floor in force pulls up the pay of employees earning less. The pay bill rise in each industry, times its pay per euro of output, is traced through EU supply chains with every state's floor at once, and priced in each state's household basket. A one-off change in the price level, with all of the cost passed on: an upper end for pass-through, a lower bound where a place pays above the low-pay line.</p>{% endif %}
+    <p>Cost pass-through estimates, not an inflation forecast.</p>
+  </div>
+  {% for a in aggs_list %}{% if a.price and a.price.basket_change is not None %}<p class="mt-2 text-sm"><span class="font-medium">{{ a.name }}:</span> household prices {{ a.price.basket_change|pct:2 }}</p>{% endif %}{% endfor %}
+  <div class="mt-3 overflow-x-auto rounded border border-stone-200 bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
+        <tr>
+          <th class="px-3 py-2">Member state</th>
+          <th class="px-3 py-2 text-right">Floor in force, a year</th>
+          <th class="px-3 py-2 text-right">Place's wage</th>
+          <th class="px-3 py-2 text-right">Employees under the low-pay line</th>
+          <th class="px-3 py-2 text-right">Employees whose pay rises</th>
+          <th class="px-3 py-2 text-right">Pay bill rise</th>
+          <th class="px-3 py-2 text-right">Household prices</th>
+          <th class="px-3 py-2 text-right">of which own floor</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+      {% for r in states %}{% with c=r.price %}{% if c %}
+        <tr>
+          <td class="px-3 py-1.5">{{ r.name }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">&euro;{{ c.floor_annual|num }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">&euro;{{ c.jg_wage_annual|num }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ c.low_wage_share|pct }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ c.affected_share|pct:1 }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ c.pay_bill_rise|pct:2 }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums font-medium">{{ c.basket_change|pct:2 }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ c.basket_change_own|pct:2 }}</td>
+        </tr>
+      {% endif %}{% endwith %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-2 text-xs text-stone-500">Floor in force: the statutory minimum wage, or for states without one 60% of the median. Low-pay line: two thirds of the national median (Eurostat, Structure of Earnings Survey 2022, by industry section). Household prices: basic prices, imports from outside the EU unchanged; real estate includes imputed rent.</p>
 </section>{% endif %}
 
 <section id="young" class="mt-10">

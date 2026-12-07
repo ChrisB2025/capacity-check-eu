@@ -242,6 +242,18 @@ The output industries must produce, at home and abroad, for what the places buy 
 
 *Source.* [Eurostat, FIGARO inter-country input-output tables](https://ec.europa.eu/eurostat/web/esa-supply-use-input-tables/database): the capacity check's model, edition and reference year as in its runs.
 
+## Prices
+
+### Effect on prices
+
+The change in household prices if employers paying less than a place raise pay to match it and pass the cost on along every supply chain. Zero when a place pays the minimum wage already in force.
+
+*Why it matters.* A Job Guarantee is meant to anchor the wage floor, not push it up. This shows what a wage above today's floor would do to prices, state by state.
+
+*Limit.* Full pass-through is an upper end; ignoring employees above the low-pay line makes it a lower bound when a place pays more than that line. Cost-push only: not an inflation forecast.
+
+*Source.* [Eurostat, low-wage earners (earn_ses_pub1n) and FIGARO](https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub1n/default/table): Leontief price model over the 27 states' 64 industries.
+
 ## What the figures do not claim
 
 - It counts the people who could take a place from the labour force survey. It does not know how many would, which is why it shows three presets and the source of every rate.

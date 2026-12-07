@@ -689,3 +689,99 @@ def test_supply_sections_render(client, settings, users):
     assert 'id="supply"' in client.get(f"/jg/run/{run.run_id}/").content.decode()
     page = client.get(f"/jg/run/{run.run_id}/country/DE/").content.decode()
     assert "Where the spending lands" in page and "Participants' spending" in page
+
+
+# Prices (stage 6) --------------------------------------------------------------
+
+
+def _tiny_price_model():
+    import numpy as np
+
+    from engine import prices
+
+    A = np.array([[0.2, 0.1], [0.3, 0.4]])
+    return prices.PriceModel(
+        "test",
+        0,
+        ["XA"],
+        ["i1", "i2"],
+        A,
+        np.array([0.5, 0.3]),
+        {"XA": np.array([0.6, 0.3])},
+        {"XA": 100.0},
+        "none",
+        "none",
+    )
+
+
+def test_price_trace_matches_hand_solution():
+    import numpy as np
+
+    from engine import prices
+
+    pm = _tiny_price_model()
+    dc = np.array([0.01, 0.02])
+    # dp = (I - A')^-1 dc, solved by hand for the 2x2 case.
+    a = pm.A
+    det = (1 - a[0, 0]) * (1 - a[1, 1]) - a[1, 0] * a[0, 1]
+    want = np.array(
+        [
+            ((1 - a[1, 1]) * dc[0] + a[1, 0] * dc[1]) / det,
+            (a[0, 1] * dc[0] + (1 - a[0, 0]) * dc[1]) / det,
+        ]
+    )
+    got = prices.trace(pm, dc)
+    np.testing.assert_allclose(got, want)
+    np.testing.assert_allclose(
+        prices.trace(pm, dc, 0.5), np.linalg.solve(np.eye(2) - 0.5 * pm.A.T, 0.5 * dc)
+    )
+    assert prices.basket_change(pm, "XA", got) == pytest.approx(
+        0.6 * want[0] + 0.3 * want[1]
+    )
+
+
+def test_spillover_cases():
+    from engine.jg.prices_jg import spillover
+
+    assert spillover(100, 150, 100, 0.2) == (0.0, 0.0, "")
+    share, rise, note = spillover(100, 150, 125, 0.2)
+    assert share == pytest.approx(0.1) and rise == pytest.approx(12.5) and not note
+    share, rise, note = spillover(100, 150, 175, 0.2)
+    assert (
+        share == pytest.approx(0.2)
+        and rise == pytest.approx(50)
+        and "lower bound" in note
+    )
+    share, rise, note = spillover(160, 150, 170, 0.1)
+    assert share == 0.1 and rise == 10 and "at or above" in note
+
+
+@needs_data
+def test_minimum_wage_has_no_price_effect_and_higher_wage_some():
+    res = testset.run_case("mid")
+    p = res.tables["prices"].set_index("country")
+    assert (p["pay_bill_rise"].dropna() == 0).all()
+    assert p["basket_change"].abs().max() < 1e-12
+    hi = testset.run_case("median60_nonwage_high").tables["prices"].set_index("country")
+    assert 0 < hi.at["EU27_2020", "basket_change"] < 0.01
+    states = hi.drop(index=["EU27_2020", "EA21"])
+    assert (states["basket_change"] >= states["basket_change_own"] - 1e-12).all()
+
+
+@needs_data
+@pytest.mark.django_db
+def test_price_sections_render(client, settings, users):
+    from web.jg import bridge
+
+    settings.JG_ACCESS = "login"
+    client.force_login(users["member"])
+    run = bridge.execute(JGParams(uptake="mid", wage="median60"))
+    page = client.get(f"/jg/run/{run.run_id}/").content.decode()
+    assert 'id="prices"' in page and "not an inflation forecast" in page
+    page = client.get(f"/jg/run/{run.run_id}/country/EE/").content.decode()
+    assert "pay bill" in page
+    r = client.post(
+        "/jg/explore/preview/",
+        {f"r_{g}": 50 for g in GROUPS} | {"ltu": "12", "wage": "median60"},
+    )
+    assert "Pay bill rise" in r.content.decode()

@@ -61,6 +61,9 @@ SUPPLY_COLS = [
 ]
 
 
+PRICE_COLS = ["country", "pay_bill_rise", "basket_change"]
+
+
 def run_case(name: str) -> pipeline.Result:
     return pipeline.run(JGParams(**CASES[name]))
 
@@ -70,6 +73,7 @@ def outputs(res: pipeline.Result) -> dict[str, pd.DataFrame]:
         "participants": res.tables["participants"][PARTICIPANT_COLS].copy(),
         "costs": res.tables["costs"][COST_COLS].copy(),
         "supply": res.tables["supply"][SUPPLY_COLS].copy(),
+        "prices": res.tables["prices"][PRICE_COLS].copy(),
     }
 
 

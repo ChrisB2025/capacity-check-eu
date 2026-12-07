@@ -384,3 +384,42 @@ assumptions:
       url: https://github.com/ChrisB2025/capacity-check-eu/blob/main/docs/decisions.md
       detail: entry of 7 December 2026, stage 5
     set_by: Engine default, 7 Dec 2026
+
+  - key: price_pass_through
+    group: Prices
+    label: Share of a cost rise passed on in prices
+    kind: number
+    unit: share of the cost rise
+    value: 1.0
+    description: >-
+      When a place pays more than the wage floor already in force, employers
+      paying less must raise pay. All of that cost rise is assumed passed on
+      in prices along every supply chain: the standard input-output price
+      model, an upper end. Firms that absorb part of it in profits would
+      lower the effect in proportion.
+    source:
+      name: Leontief price model, as in the UK resource check's price tracing
+      url: https://github.com/ChrisB2025/capacity-check-eu/blob/main/docs/decisions.md
+      detail: entry of 7 December 2026, stage 6
+    set_by: Engine default, 7 Dec 2026
+
+  - key: wage_spillover
+    group: Prices
+    label: Which employees a higher wage floor reaches
+    kind: method
+    unit: share of the pay bill
+    value: employees under two thirds of the median wage, taken as spread evenly from the floor in force to that line, rise to the place's wage; nobody above the line
+    description: >-
+      Eurostat publishes the share of employees under the low-pay line (two
+      thirds of the national median) by industry section, but not how their
+      pay is spread. They are taken as spread evenly between the floor in
+      force and the line, and each one paid less than a place is raised to
+      it. Nobody above the line is counted, so when a place pays more than
+      the line the estimate is a lower bound. No productivity offset: a
+      one-off change in the price level, not a rate of inflation. At the
+      minimum wage option the effect is zero by construction.
+    source:
+      name: Eurostat, low-wage earners (earn_ses_pub1s, earn_ses_pub1n), and the MMTUK paper's unit labour cost formula
+      url: https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub1n/default/table
+      detail: Structure of Earnings Survey 2022, firms of 10 or more employees
+    set_by: Engine default, 7 Dec 2026

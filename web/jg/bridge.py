@@ -71,7 +71,7 @@ def preview(params: JGParams) -> dict:
     res = pipeline.run(params, supply=False)
     out = {
         name: _rows(res.tables[name])
-        for name in ("participants", "costs", "wages", "fiscal")
+        for name in ("participants", "costs", "wages", "fiscal", "prices")
     }
     out["manifest"] = res.manifest
     return out
