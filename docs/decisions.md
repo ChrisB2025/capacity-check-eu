@@ -321,3 +321,15 @@ Each entry is a judgement call **for Chris to confirm**.
 **Suppressed regions.** A region whose latest figure is suppressed falls back to its latest figure within four years, with the year shown; with none, it is grey on the map and listed. Where many small regions are suppressed the regions add up to less than the national figure: Germany about 83%, Poland about 90%; France, Italy and Spain within 5%.
 
 **Map** from Eurostat GISCO NUTS 2024 at 1:20 million (`web/tools/build_map.py --regions`), rounded to whole kilometres (77 KB). The eight outermost regions outside the map frame are listed under it. Colours: six bands of the rate (under 1%, 1 to 2, 2 to 3, 3 to 5, 5 to 8, 8% or more) on the capacity map's blue ramp.
+
+## 7 December 2026: Job Guarantee modeller, a reviewed figure for each state
+
+Each entry is a judgement call **for Chris to confirm**.
+
+**One reference figure per state**: middle uptake, the national minimum wage, middle non-wage costs, the latest survey year (the default run). A named reviewer who knows the state checks 22 values against national sources (the six groups, the minimum and median wage, employer and employee tax rates, benefit coverage and replacement rate, indirect tax, spending on unemployment, GDP, deficit, debt, and the places and costs that result) and the review is recorded with `python -m engine jg review-state <CODE> --by "Name, organisation" --on YYYY-MM-DD` in `engine/jg/state_reviews.yaml`.
+
+**A review lapses when any checked value changes** (a fingerprint of the 22 values), so new data or a changed assumption sends the state back for review; the page then shows who reviewed it and the net cost they saw.
+
+**Separate from the assumption sign-offs.** A state review covers that state's inputs; the sign-offs cover the method. A run stays provisional until every assumption it uses is signed off, whatever the state reviews say.
+
+**No state is reviewed yet.** Reviewers are needed: ideally someone in each state who knows its benefit system (for example, the French employer rate at the minimum wage is 3.7% because of the general reduction in contributions, which a French reviewer should confirm).

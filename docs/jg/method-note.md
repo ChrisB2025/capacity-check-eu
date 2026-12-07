@@ -118,12 +118,13 @@ Eurostat publishes only one of the six groups by region: people unemployed 12 mo
 
 - A run is fully described by its parameters, `assumptions.yaml`, `signoffs.yaml`, the hand-kept YAML files, the checksums of every data file it reads and a method stamp that changes whenever the tables a run holds change. The run id is a hash of all of them, so the same inputs always give the same id.
 - A run is **provisional** while any assumption it uses lacks a valid sign-off, an uptake rate or wage share departs from a preset, or `purchases.yaml` is unreviewed. Sign-offs: `python -m engine jg signoff <key> --by "Name, organisation" --on YYYY-MM-DD`; a sign-off lapses when the assumption's value or wording changes.
+- **A reviewed figure for each state:** each state's reference figure (middle uptake, national minimum wage, middle non-wage costs, latest year) becomes a reviewed figure once a named reviewer has checked its 22 inputs and results against national sources: `python -m engine jg review-state <CODE> --by "Name, organisation" --on YYYY-MM-DD`, kept in `engine/jg/state_reviews.yaml`. A review lapses when any checked value changes. The State reviews page lists every state's status.
 - Fixed test set: `python -m engine jg testset`, fixtures in `tests/fixtures/expected_jg/`.
 - Commands: `python -m engine jg run|assumptions|signoff|datacheck|testset|glossary`.
 
 ## Open for review
 
-- Named reviewers for every assumption (none is signed off yet).
+- Named reviewers for every assumption (none is signed off yet), and a reviewer for each state's figure (none reviewed yet).
 - The list of what places buy (`purchases.yaml`).
 - How employer contributions count under the net expenditure rule.
 - Three defence clause dates (Austria, Spain, Italy) and the Berlin and Wallonia evidence.

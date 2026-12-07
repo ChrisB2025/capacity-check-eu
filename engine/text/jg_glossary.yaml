@@ -165,6 +165,29 @@ terms:
       detail: section Reproducibility
       url: https://github.com/ChrisB2025/capacity-check-eu/blob/main/docs/jg/method-note.md
 
+  - slug: reviewed-figure
+    term: Reviewed figure
+    group: The idea
+    definition: >-
+      A member state's figure at the reference settings (middle uptake, the
+      national minimum wage, middle non-wage costs, the latest year) whose
+      inputs a named reviewer who knows that state has checked against
+      national sources: the people in each group, the wage, tax and
+      benefit rates, spending on unemployment, the deficit and the result.
+    why: >-
+      Eurostat's harmonised figures can miss national rules, such as reduced
+      employer contributions at the minimum wage or benefits outside the
+      unemployment insurance system. A reviewer who knows the state catches
+      them.
+    caveat: >-
+      The review lapses as soon as any checked value changes, with new data
+      or a changed assumption. It covers the state's inputs, not the method:
+      the assumptions have their own sign-offs.
+    source:
+      name: Capacity Check Europe, Job Guarantee modeller method note
+      detail: section Reproducibility
+      url: https://github.com/ChrisB2025/capacity-check-eu/blob/main/docs/jg/method-note.md
+
   - slug: place
     term: Place
     group: Who could take a place

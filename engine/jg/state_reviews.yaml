@@ -1,0 +1,6 @@
+# Reviews of each member state's reference figure (engine/jg/state_review.py).
+# Written by
+#   python -m engine jg review-state <CODE> --by "Name, organisation" --on YYYY-MM-DD
+# A review counts only while its fingerprint matches the state's checked
+# values as they stand. Do not edit fingerprints by hand.
+reviews: []

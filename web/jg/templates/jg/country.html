@@ -12,6 +12,8 @@
   <div class="panel"><p class="text-sm text-stone-600">People per open job {% jg_term "people-per-vacancy" "" %}</p><p class="mt-1 text-2xl font-semibold">{{ c.slack_per_vacancy|num:1 }}</p><p class="text-sm text-stone-700">{% if c.vacancies %}{{ c.vacancies|hundreds }} vacancies, {{ c.vacancies_basis }}, {{ c.vacancies_year|floatformat:0 }}{% else %}no vacancy count published{% endif %}</p></div>
 </section>
 
+{% if review %}{% include "jg/_state_review.html" %}{% endif %}
+
 <section class="mt-8">
   <h2 class="text-lg font-semibold">By group</h2>
   <div class="mt-3 overflow-x-auto rounded border border-stone-200 bg-white">

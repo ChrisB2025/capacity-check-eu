@@ -16,5 +16,6 @@ urlpatterns = [
     path("run/<str:run_id>/csv/<str:table>.csv", views.csv, name="csv"),
     path("assumptions/", views.assumption_list, name="assumptions"),
     path("evidence/", views.evidence_page, name="evidence"),
+    path("reviews/", views.reviews_page, name="reviews"),
     path("glossary/", views.glossary, name="glossary"),
 ]

@@ -58,6 +58,7 @@
 <section id="states" class="mt-10">
   <h2 class="text-lg font-semibold">Member states</h2>
   <p class="mt-1 text-sm text-stone-600">Sort by <a class="underline{% if sort == 'places_share_elf' %} font-semibold{% endif %}" href="?sort=places_share_elf">share of the labour force</a>, <a class="underline{% if sort == 'places' %} font-semibold{% endif %}" href="?sort=places">places</a>, <a class="underline{% if sort == 'slack_per_vacancy' %} font-semibold{% endif %}" href="?sort=slack_per_vacancy">people per open job</a> or <a class="underline{% if sort == 'name' %} font-semibold{% endif %}" href="?sort=name">name</a>. Select a state for its groups.</p>
+  {% if has_reviews %}<p class="mt-1 text-sm text-stone-600">{% jg_term "reviewed-figure" "Reviewed figure" %}: {{ n_reviewed }} of {{ states|length }} states so far (<a class="underline" href="{% url 'jg:reviews' %}">state reviews</a>).</p>{% endif %}
   <div class="mt-3 overflow-x-auto rounded border border-stone-200 bg-white">
     <table class="min-w-full text-sm">
       <thead class="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
@@ -74,7 +75,7 @@
       <tbody class="divide-y divide-stone-100">
       {% for r in states %}
         <tr>
-          <td class="px-3 py-1.5"><a class="underline" href="{% url 'jg:country' run.run_id r.country %}">{{ r.name }}</a>{% if not r.euro %} <span class="text-xs text-stone-500">(not euro)</span>{% endif %}</td>
+          <td class="px-3 py-1.5"><a class="underline" href="{% url 'jg:country' run.run_id r.country %}">{{ r.name }}</a>{% if not r.euro %} <span class="text-xs text-stone-500">(not euro)</span>{% endif %}{% if r.review.status == "reviewed" %} <span class="text-xs font-medium text-emerald-700" title="Reference figure reviewed by {{ r.review.reviewed_by }} on {{ r.review.reviewed_on }}">reviewed</span>{% endif %}</td>
           <td class="px-3 py-1.5 text-right tabular-nums">{{ r.slack_persons|hundreds }}</td>
           <td class="px-3 py-1.5 text-right tabular-nums">{{ r.participants|hundreds }}</td>
           <td class="px-3 py-1.5 text-right tabular-nums">{{ r.places|hundreds }}</td>
