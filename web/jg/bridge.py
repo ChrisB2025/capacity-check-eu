@@ -65,6 +65,15 @@ def store(res: pipeline.Result, seconds: float | None = None) -> JGRun:
     return run
 
 
+def preview(params: JGParams) -> dict:
+    """Run the engine and return its tables as rows without saving or storing
+    anything: the live preview. ``execute`` keeps a run."""
+    res = pipeline.run(params)
+    out = {name: _rows(res.tables[name]) for name in ("participants", "costs", "wages")}
+    out["manifest"] = res.manifest
+    return out
+
+
 def import_saved(run_id: str) -> JGRun:
     """Load a run saved by ``python -m engine jg run`` into the database."""
     return store(pipeline.load(run_id))

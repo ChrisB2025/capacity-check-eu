@@ -2,6 +2,7 @@
 {% block title %}Job Guarantee modeller{% endblock %}
 {% block brand %}<a href="{% url 'jg:overview' %}" class="font-semibold tracking-tight">Job Guarantee modeller <span class="font-normal text-stone-500">(working name, not yet reviewed)</span></a>{% endblock %}
 {% block nav %}<a href="{% url 'jg:overview' %}" class="hover:underline">What is this?</a>
+        <a href="{% url 'jg:explore' %}" class="hover:underline">Try your own figures</a>
         <a href="{% url 'jg:assumptions' %}" class="hover:underline">Assumptions</a>
         <a href="{% url 'jg:glossary' %}" class="hover:underline">Glossary</a>
         <a href="{% url 'overview' %}" class="hover:underline">Capacity check</a>{% endblock %}

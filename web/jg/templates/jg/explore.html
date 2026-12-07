@@ -1,0 +1,78 @@
+{% extends "jg/base.html" %}{% load fmt jg_explain %}
+{% block title %}Try your own figures: Job Guarantee modeller{% endblock %}
+{% block content %}
+<header class="mb-6">
+  <h1 class="text-2xl font-semibold tracking-tight">Try your own figures</h1>
+  <p class="mt-1 max-w-3xl text-sm text-stone-700">Move a slider and the places and costs below follow. Each slider is the share of one group who would take a place {% jg_term "uptake" "" %}. Nothing is kept until you save the choices as a run; a saved run with your own rates is marked provisional, because nobody has reviewed them.</p>
+</header>
+
+<form id="explore" class="panel text-sm" method="post" action="{% url 'jg:save' %}"
+      hx-post="{% url 'jg:preview' %}" hx-target="#live" hx-sync="this:replace"
+      hx-trigger="input delay:200ms, change delay:200ms">
+  {% csrf_token %}
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="font-medium">Start from a preset:</span>
+    {% for u, label in preset_choices %}<button type="button" data-preset="{{ u }}" class="rounded border border-stone-300 px-2 py-1 hover:bg-stone-100">{{ label }}</button>{% endfor %}
+    <label class="ml-2">counting the long-term unemployed from
+      <select name="ltu" class="ml-1 rounded border border-stone-300 px-2 py-1"><option value="12"{% if ltu == 12 %} selected{% endif %}>12 months</option><option value="6"{% if ltu == 6 %} selected{% endif %}>6 months</option></select></label>
+  </div>
+  <div class="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+    {% for g, label, value in sliders %}<label class="block">
+      <span class="flex justify-between"><span>{{ label }}</span><output for="r_{{ g }}" class="tabular-nums font-medium">{{ value }}%</output></span>
+      <input type="range" id="r_{{ g }}" name="r_{{ g }}" min="0" max="100" step="5" value="{{ value }}" class="mt-1 w-full">
+    </label>{% endfor %}
+  </div>
+  <div class="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-3">
+    <label class="block">Wage {% jg_term "jg-wage" "" %}
+      <select name="wage" class="mt-1 block w-full rounded border border-stone-300 px-2 py-1">{% for v, l in wage_labels.items %}<option value="{{ v }}"{% if opts.wage == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+    <label class="block" id="share-box">
+      <span class="flex justify-between"><span>Share of the median, if chosen</span><output for="share" class="tabular-nums font-medium">{{ share_pct }}%</output></span>
+      <input type="range" id="share" name="share_pct" min="30" max="100" step="5" value="{{ share_pct }}" class="mt-1 w-full"{% if opts.wage != "median_share" %} disabled{% endif %}>
+      <input type="hidden" name="share" value="{{ opts.wage_share }}">
+    </label>
+    <label class="block">Non-wage costs {% jg_term "gross-cost" "" %}
+      <select name="nonwage" class="mt-1 block w-full rounded border border-stone-300 px-2 py-1">{% for v, l in nonwage_labels.items %}<option value="{{ v }}"{% if opts.nonwage == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  </div>
+  <button class="mt-4 rounded bg-stone-900 px-3 py-1.5 text-white hover:bg-stone-700">Save as run</button>
+  <span class="ml-2 text-stone-600">Saving shows the full run page, with every source and download.</span>
+</form>
+
+<section id="live" class="mt-6" aria-live="polite">
+{% include "jg/_live.html" %}
+</section>
+
+{{ presets|json_script:"jg-presets" }}
+<script>
+(function () {
+  var form = document.getElementById("explore");
+  var presets = JSON.parse(document.getElementById("jg-presets").textContent);
+  var share = document.getElementById("share");
+  var shareHidden = form.querySelector('input[name="share"]');
+  function show(input) {
+    var out = form.querySelector('output[for="' + input.id + '"]');
+    if (out) out.textContent = input.value + "%";
+  }
+  function syncShare() {
+    shareHidden.value = (share.value / 100).toFixed(2);
+    share.disabled = form.elements.wage.value !== "median_share";
+  }
+  form.addEventListener("input", function (e) {
+    if (e.target.type === "range") show(e.target);
+    syncShare();
+  });
+  form.addEventListener("change", syncShare);
+  form.querySelectorAll("button[data-preset]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var rates = presets[form.elements.ltu.value][b.dataset.preset];
+      Object.keys(rates).forEach(function (g) {
+        var s = document.getElementById("r_" + g);
+        s.value = rates[g];
+        show(s);
+      });
+      form.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  });
+  syncShare();
+})();
+</script>
+{% endblock %}

@@ -32,19 +32,58 @@ MILLION = 1e6
 
 def _lookups() -> dict[str, data.Lookup]:
     return {
-        "mw": data.Lookup(
-            data.frame("earn_mw_cur"), ["geo", "currency", "time_period"]
+        "mw": data.lookup(
+            "earn_mw_cur",
+            (
+                "geo",
+                "currency",
+                "time_period",
+            ),
         ),
-        "ses": data.Lookup(
-            data.frame("earn_ses_pub2s"), ["geo", "sizeclas", "sex", "unit", "year"]
+        "ses": data.lookup(
+            "earn_ses_pub2s",
+            (
+                "geo",
+                "sizeclas",
+                "sex",
+                "unit",
+                "year",
+            ),
         ),
-        "na": data.Lookup(
-            data.frame("nama_10_gdp"), ["geo", "na_item", "unit", "year"]
+        "na": data.lookup(
+            "nama_10_gdp",
+            (
+                "geo",
+                "na_item",
+                "unit",
+                "year",
+            ),
         ),
-        "emp": data.Lookup(data.frame("lfsa_egan2"), ["geo", "age", "nace_r2", "year"]),
-        "hours": data.Lookup(data.frame("lfsa_ewhun2"), ["geo", "worktime", "year"]),
-        "ratio": data.Lookup(
-            data.frame("earn_mw_avgr2"), ["geo", "indic_se", "nace_r2", "year"]
+        "emp": data.lookup(
+            "lfsa_egan2",
+            (
+                "geo",
+                "age",
+                "nace_r2",
+                "year",
+            ),
+        ),
+        "hours": data.lookup(
+            "lfsa_ewhun2",
+            (
+                "geo",
+                "worktime",
+                "year",
+            ),
+        ),
+        "ratio": data.lookup(
+            "earn_mw_avgr2",
+            (
+                "geo",
+                "indic_se",
+                "nace_r2",
+                "year",
+            ),
         ),
     }
 

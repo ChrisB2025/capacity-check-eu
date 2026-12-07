@@ -64,20 +64,85 @@ def rates(params: JGParams) -> dict[str, float]:
     return out
 
 
+def preset_rates(ltu_months: int = 12) -> dict[str, dict[str, float]]:
+    """The rates of the three presets, by preset, for one long-term threshold."""
+    return {
+        u: rates(JGParams(uptake=u, ltu_months=ltu_months))
+        for u in ("low", "mid", "high")
+    }
+
+
+def params_for_rates(
+    chosen: dict[str, float], ltu_months: int = 12, **opts
+) -> JGParams:
+    """Parameters for a set of rates chosen one by one: a preset when the
+    rates are exactly a preset's (so the run is the same one the preset
+    pages show), otherwise a custom run listing every group's rate."""
+    chosen = {g: round(float(chosen[g]), 4) for g in GROUPS}
+    for months in (ltu_months, 12 if ltu_months == 6 else 6):
+        for u, r in preset_rates(months).items():
+            if all(abs(r[g] - chosen[g]) < 1e-9 for g in GROUPS):
+                return JGParams(uptake=u, ltu_months=months, **opts)
+    return JGParams(
+        uptake="custom", rates=tuple((g, chosen[g]) for g in GROUPS), **opts
+    )
+
+
 def _lookups() -> dict[str, data.Lookup]:
     return {
-        "sla": data.Lookup(
-            data.frame("lfsi_sla_a"), ["geo", "wstatus", "age", "unit", "year"]
+        "sla": data.lookup(
+            "lfsi_sla_a",
+            (
+                "geo",
+                "wstatus",
+                "age",
+                "unit",
+                "year",
+            ),
         ),
-        "ltu": data.Lookup(
-            data.frame("une_ltu_a"), ["geo", "indic_em", "unit", "year"]
+        "ltu": data.lookup(
+            "une_ltu_a",
+            (
+                "geo",
+                "indic_em",
+                "unit",
+                "year",
+            ),
         ),
-        "dur": data.Lookup(data.frame("lfsa_ugad"), ["geo", "age", "duration", "year"]),
-        "hours": data.Lookup(data.frame("lfsa_ewhun2"), ["geo", "worktime", "year"]),
-        "edu": data.Lookup(
-            data.frame("lfsa_sup_edu"), ["geo", "wstatus", "isced11", "year"]
+        "dur": data.lookup(
+            "lfsa_ugad",
+            (
+                "geo",
+                "age",
+                "duration",
+                "year",
+            ),
         ),
-        "une_edu": data.Lookup(data.frame("une_educ_a"), ["geo", "isced11", "year"]),
+        "hours": data.lookup(
+            "lfsa_ewhun2",
+            (
+                "geo",
+                "worktime",
+                "year",
+            ),
+        ),
+        "edu": data.lookup(
+            "lfsa_sup_edu",
+            (
+                "geo",
+                "wstatus",
+                "isced11",
+                "year",
+            ),
+        ),
+        "une_edu": data.lookup(
+            "une_educ_a",
+            (
+                "geo",
+                "isced11",
+                "year",
+            ),
+        ),
     }
 
 
@@ -149,8 +214,9 @@ def groups_table(params: JGParams, lk=None) -> pd.DataFrame:
 def vacancy_count(geo: str, year: int) -> tuple[float | None, str, int | None]:
     """Mean vacancies over the four quarters of the latest complete year up to
     ``year``: firms of every size, else firms with 10 or more employees."""
-    v = data.frame("jvs_q_nace2")
-    v = v[(v["geo"] == geo) & (v["s_adj"] == "NSA")].dropna(subset=["obs_value"])
+    v = data.vacancies_by_geo().get(geo)
+    if v is None:
+        return None, "not published", None
     for y in (year, year - 1):
         for size, basis in (("TOTAL", "all firms"), ("GE10", "firms of 10 or more")):
             q = v[(v["sizeclas"] == size) & v["period"].str.startswith(f"{y}-Q")]
@@ -379,8 +445,22 @@ def youth_table(params: JGParams, lk=None) -> pd.DataFrame:
     the ECB names as most exposed (J information and communication, M
     professional, scientific and technical activities)."""
     lk = lk or _lookups()
-    neet = data.Lookup(data.frame("edat_lfse_20"), ["geo", "year"])
-    emp = data.Lookup(data.frame("lfsa_egan2"), ["geo", "age", "nace_r2", "year"])
+    neet = data.lookup(
+        "edat_lfse_20",
+        (
+            "geo",
+            "year",
+        ),
+    )
+    emp = data.lookup(
+        "lfsa_egan2",
+        (
+            "geo",
+            "age",
+            "nace_r2",
+            "year",
+        ),
+    )
     y, b = params.year, YOUTH_BASE_YEAR
     rows = []
     sla = lk["sla"]

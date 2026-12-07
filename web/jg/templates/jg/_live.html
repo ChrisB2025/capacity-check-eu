@@ -1,0 +1,47 @@
+{% load fmt jg_explain %}<div id="live-status" class="mb-4 text-sm text-stone-700">
+  <p><strong>Preview, not saved.</strong> {% if matches_preset %}These choices are the {{ uptake_label|lower }} uptake preset.{% else %}Your own uptake rates.{% endif %}{% if manifest.provisional %} Provisional: {{ manifest.provisional_reasons|join:"; " }}.{% endif %}</p>
+</div>
+<div class="grid gap-4 sm:grid-cols-2">
+  {% for a in aggs_list %}<div class="panel">
+    <h2 class="font-semibold">{{ a.name }}</h2>
+    <p class="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{{ a.places|millions }}m <span class="text-base font-normal text-stone-600">full-time places</span></p>
+    <p class="text-sm text-stone-700">{{ a.places_share_elf|pct:1 }} of the extended labour force; {{ a.participants|millions }}m people taking part out of {{ a.slack_persons|millions }}m in slack.</p>
+    {% if a.cost %}<dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+      <dt class="text-stone-600">Gross cost {% jg_term "gross-cost" "" %}</dt><dd class="text-right tabular-nums"><strong>&euro;{{ a.cost.gross_meur|bn }}bn</strong>, {{ a.cost.gross_pct_gdp|pct:2 }} of GDP</dd>
+      <dt class="text-stone-600">Net cost to government {% jg_term "net-cost" "" %}</dt><dd class="text-right tabular-nums"><strong>&euro;{{ a.cost.net_meur|bn }}bn</strong>, {{ a.cost.net_pct_gdp|pct:2 }} of GDP</dd>
+      <dt class="text-stone-600">Net per place</dt><dd class="text-right tabular-nums">&euro;{{ a.cost.net_per_place|num }}</dd>
+      <dt class="text-stone-600">Spending on unemployment now {% jg_term "unemployment-spending" "" %}</dt><dd class="text-right tabular-nums">{{ a.cost.une_spending_pct_gdp|pct:2 }} of GDP</dd>
+    </dl>{% endif %}
+  </div>{% endfor %}
+</div>
+<div class="mt-4 overflow-x-auto rounded border border-stone-200 bg-white">
+  <table class="min-w-full text-sm">
+    <thead class="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
+      <tr>
+        <th class="px-3 py-2">Member state</th>
+        <th class="px-3 py-2 text-right">Places</th>
+        <th class="px-3 py-2 text-right">Share of labour force</th>
+        <th class="px-3 py-2">Wage, a month</th>
+        <th class="px-3 py-2 text-right">Gross, % of GDP</th>
+        <th class="px-3 py-2 text-right">Net, % of GDP</th>
+        <th class="px-3 py-2 text-right">Net, &euro;bn</th>
+        <th class="px-3 py-2">Data quality</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-stone-100">
+    {% for r in states %}{% with c=r.cost %}
+      <tr>
+        <td class="px-3 py-1.5">{{ r.name }}{% if not r.euro %} <span class="text-xs text-stone-500">(not euro)</span>{% endif %}</td>
+        <td class="px-3 py-1.5 text-right tabular-nums">{{ r.places|hundreds }}</td>
+        <td class="px-3 py-1.5 text-right tabular-nums">{{ r.places_share_elf|pct:1 }}</td>
+        <td class="px-3 py-1.5 tabular-nums">&euro;{{ r.wage.wage_monthly|num }}</td>
+        <td class="px-3 py-1.5 text-right tabular-nums">{{ c.gross_pct_gdp|pct:2 }}</td>
+        <td class="px-3 py-1.5 text-right tabular-nums font-medium">{{ c.net_pct_gdp|pct:2 }}</td>
+        <td class="px-3 py-1.5 text-right tabular-nums">{{ c.net_meur|bn1 }}</td>
+        <td class="px-3 py-1.5"><span class="dq dq-{{ r.data_quality }}" title="{{ r.data_quality_flags }}">{{ r.data_quality }}</span></td>
+      </tr>
+    {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="mt-2 text-xs text-stone-500">Persons to the nearest hundred. Save the choices as a run for the state pages, the groups behind each figure, the young people and graduates table, the sources and the downloads.</p>

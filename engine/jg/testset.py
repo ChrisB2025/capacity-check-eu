@@ -86,6 +86,7 @@ def generate() -> list[str]:
                 indent=1,
             ),
             encoding="utf-8",
+            newline="\n",
         )
         written.append(name)
     return written

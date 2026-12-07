@@ -227,3 +227,15 @@ Each entry is a judgement call **for Chris to confirm**. All are assumptions in 
 **Not netted.** Health savings, the value of the work, later rounds of spending, and the MMTUK paper's method check: reproducing its UK figures needs the authors' workbook (open item).
 
 **Result, for reading only (2025, minimum wage, middle non-wage costs).** EU27 net cost to general government: 0.29% of GDP at low uptake, 0.84% middle, 1.39% high; gross 0.56%, 1.50%, 2.44%. EU spending on the unemployment function is 1.07% of GDP.
+
+## 7 December 2026: Job Guarantee modeller, stage 3 (try your own figures)
+
+Each entry is a judgement call **for Chris to confirm**.
+
+**One slider per group, not one uptake slider.** `/jg/explore/` has a slider for the share of each of the six groups taking a place (steps of 5 points), with buttons that set all six to a preset, plus the wage, the share of the median and the non-wage costs. The figures below follow each move (HTMX, 200 ms after the last change). The preview runs the engine and shows its tables; it saves no file and stores no row. Only "Save as run" keeps a run, which then has every source and download like any other.
+
+**A preset's rates give the preset's run.** If the six rates are exactly a preset's, saving gives that preset's run (same run id as the overview's), not a custom one. Any other mix is a custom run listing all six rates, and is provisional because nobody has reviewed those rates. The "long-term from 6 or 12 months" choice only changes what the preset buttons set (the 6 to 11 months group); a custom run's page no longer shows it.
+
+**Live: places and cost only.** The fiscal-rule comparison and the price formula join the preview when their stages land. The supply-chain and price trace stay on saved runs: they need the input-output tables.
+
+**Speed.** Every table the engine reads is now indexed once per process (`engine/jg/data.py:lookup`), which took a run from about 0.9 s to 0.1 s and makes the preview feel live.
