@@ -65,6 +65,26 @@ CHECKS = [
         {"spfunc": "UNE", "unit": "MIO_EUR"},
     ),
     ("gov_10dd_edpt1", "Government deficit", {"na_item": "B9", "unit": "PC_GDP"}),
+    (
+        "earn_nt_net",
+        "Net earnings, single, 67% of average",
+        {"ecase": "P1_NCH_AW67", "estruct": "NET", "currency": "EUR"},
+    ),
+    (
+        "lfsa_ugadra",
+        "Long-term unemployed receiving a benefit",
+        {"regis_es": "UNE_BEN", "duration": "M_GE12"},
+    ),
+    (
+        "lfsa_ugadra",
+        "Long-term unemployed not receiving a benefit",
+        {"regis_es": "UNE_NBEN", "duration": "M_GE12"},
+    ),
+    (
+        "oecd_nrr",
+        "OECD net replacement rate, 24 months",
+        {"income_prev": "AW67", "soc_ass_benefit": "YES", "month": 24},
+    ),
 ]
 
 

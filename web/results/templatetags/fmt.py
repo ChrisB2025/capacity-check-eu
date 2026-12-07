@@ -40,6 +40,13 @@ def bn(v):
 
 
 @register.filter
+def bn1(v):
+    """Millions of euros as billions, to one decimal place."""
+    f = _num(v)
+    return "n/a" if f is None else f"{f / 1000:,.1f}"
+
+
+@register.filter
 def millions(v, digits=1):
     """Persons as millions."""
     f = _num(v)

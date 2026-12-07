@@ -1,5 +1,5 @@
 {
- "run_id": "2cee395e70d8",
+ "run_id": "6055d7e2b010",
  "provisional": true,
  "params": {
   "year": 2025,
@@ -34,7 +34,10 @@
    "SE",
    "SI",
    "SK"
-  ]
+  ],
+  "wage": "minimum",
+  "wage_share": 0.6,
+  "nonwage": "mid"
  },
  "rates": {
   "une_12plus": 1.0,

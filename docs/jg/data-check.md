@@ -23,6 +23,10 @@ Low reliability counts the member states whose value Eurostat flags `u`. The mod
 | `earn_nt_net` | Net earnings, single, 50% of average | 2025 | 27 | none | 0 |
 | `spr_exp_func` | Spending on unemployment benefits | 2025 | 27 | none | 0 |
 | `gov_10dd_edpt1` | Government deficit | 2025 | 27 | none | 0 |
+| `earn_nt_net` | Net earnings, single, 67% of average | 2025 | 27 | none | 0 |
+| `lfsa_ugadra` | Long-term unemployed receiving a benefit | 2025 | 17 | BG, CY, CZ, EE, HR, LU, LV, MT, PL, SI | 1 |
+| `lfsa_ugadra` | Long-term unemployed not receiving a benefit | 2025 | 27 | none | 2 |
+| `oecd_nrr` | OECD net replacement rate, 24 months | 2025 | 25 | DK, NL | 0 |
 
 ## Sums against Eurostat's aggregates, 2025
 

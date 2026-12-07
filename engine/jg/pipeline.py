@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 
 from engine import __version__
-from engine.jg import assumptions, participants
+from engine.jg import assumptions, costing, participants, wages
 from engine.jg import data as jgdata
 from engine.jg.params import JGParams, from_dict
 from engine.sources._common import PROCESSED_DIR, utc_now
@@ -34,8 +34,16 @@ DATASETS = [
     "edat_lfse_20",
     "lfsa_egan2",
     "jvs_q_nace2",
+    "earn_mw_cur",
+    "earn_mw_avgr2",
+    "earn_ses_pub2s",
+    "earn_nt_net",
+    "nama_10_gdp",
+    "lfsa_ugadra",
+    "spr_exp_func",
+    "oecd_nrr",
 ]
-TABLES = ("participants", "groups", "who", "youth", "assumptions")
+TABLES = ("participants", "groups", "who", "youth", "wages", "costs", "assumptions")
 
 
 @dataclass
@@ -65,6 +73,8 @@ def run(params: JGParams) -> Result:
     part = participants.participants_table(params, groups)
     who = participants.who_table(params, groups)
     youth = participants.youth_table(params)
+    wage = wages.wages_table(params)
+    costs = costing.costs_table(params, groups, wage)
     used = participants.used_assumptions(params)
     assumption_table = assumptions.table(used)
 
@@ -76,6 +86,8 @@ def run(params: JGParams) -> Result:
         reasons.append(f"{n} of {len(used)} assumptions not yet reviewed")
     if params.uptake == "custom":
         reasons.append("custom uptake rates")
+    if params.wage == "median_share":
+        reasons.append("a chosen share of the median wage")
     manifest = {
         "run_id": run_id,
         "tool": "jg",
@@ -92,6 +104,8 @@ def run(params: JGParams) -> Result:
         "groups": groups,
         "who": who,
         "youth": youth,
+        "wages": wage,
+        "costs": costs,
         "assumptions": assumption_table,
     }
     return Result(run_id, params, manifest, tables)

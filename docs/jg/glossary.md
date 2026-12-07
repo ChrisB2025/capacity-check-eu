@@ -108,6 +108,56 @@ Eurostat's flag for survey estimates based on few respondents. The tool keeps th
 
 *Source.* [Eurostat, Labour force survey methodology](https://ec.europa.eu/eurostat/statistics-explained/index.php/EU_labour_force_survey_-_methodology): reliability limits and flag u.
 
+## What it costs
+
+### The wage
+
+What a full-time place pays before tax: by default the national statutory minimum wage, or 60% of the median full-time wage where there is no statutory minimum (Austria, Denmark, Finland, Italy, Sweden). The reader can choose 60% of the median everywhere, or another share.
+
+*Why it matters.* Paying the floor wage means the programme does not bid workers away from other employers, and the wage becomes the price anchor the MMTUK paper describes. It is also the single biggest driver of the cost.
+
+*Limit.* The median is from the 2022 earnings survey, uprated; collective agreements in the five states without a statutory minimum often set higher floors.
+
+*Source.* [Eurostat, Minimum wages (earn_mw_cur); Directive (EU) 2022/2041 on adequate minimum wages](https://eur-lex.europa.eu/eli/dir/2022/2041/oj): monthly minimum wages, half-yearly; Article 5(4), 60% of the gross median wage.
+
+### Gross cost
+
+Everything the places cost to run for a year: the wages, the employer's social contributions on them, and non-wage costs such as supervision, materials, equipment and premises.
+
+*Why it matters.* It is the spending line a budget would show, and roughly what the EU's net expenditure rule would count.
+
+*Source.* [Eurostat, Annual net earnings (earn_nt_net)](https://ec.europa.eu/eurostat/databrowser/view/earn_nt_net/default/table): total labour cost against gross wage, single person without children.
+
+### Net cost to government
+
+The gross cost minus what comes back to general government within the year: employer contributions (paid to social security funds, which are part of government), the employee's income tax and contributions net of in-work benefits, unemployment benefits no longer paid, and taxes on the extra spending.
+
+*Why it matters.* It is the change in the government deficit the programme would make in its first year, before any longer-term effects.
+
+*Limit.* It does not count health savings, the value of the work done, or second-round effects of the spending, and it saves nothing for people outside the labour force who may receive minimum income.
+
+*Source.* [Eurostat, Annual net earnings (earn_nt_net); OECD tax-benefit model, net replacement rates](https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_TAXBEN_NRR%40DF_NRR&df[ag]=OECD.ELS.JAI): single person without children; net household income during unemployment.
+
+### Net replacement rate
+
+Net income while unemployed as a share of net pay in the previous job, from the OECD's tax-benefit model, for a single person without children who earned two thirds of the average wage. It falls as unemployment benefits run out and social assistance takes over.
+
+*Why it matters.* It gives the benefit a participant stops receiving on taking a place, at the length of time they have been out of work.
+
+*Limit.* Only the share of each group the labour force survey finds receiving a benefit counts. Housing benefit is left out, because it often continues at low pay.
+
+*Source.* [OECD, Benefits in unemployment, share of previous income (DSD_TAXBEN_NRR)](https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_TAXBEN_NRR%40DF_NRR&df[ag]=OECD.ELS.JAI): single person without children, previous earnings 67% of the average wage, with social assistance, without housing benefit.
+
+### Spending on unemployment now
+
+What each state already spends on the unemployment function of social protection: benefits, redundancy payments, early retirement for labour market reasons and related support, as a share of GDP.
+
+*Why it matters.* It shows the scale of what governments already pay because people are out of work, beside the cost of employing them.
+
+*Limit.* Only part of it would stop: the tool nets off just the benefits of participants who receive one.
+
+*Source.* [Eurostat, Expenditure on social protection by function (spr_exp_func)](https://ec.europa.eu/eurostat/databrowser/view/spr_exp_func/default/table): function UNE, million euros.
+
 ## Young people
 
 ### NEET rate
