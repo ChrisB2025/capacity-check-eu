@@ -1,0 +1,29 @@
+# The Job Guarantee modeller's label and limits, shown on every one of its
+# pages and in every CSV it writes. Separate from the capacity check's,
+# because this tool does what that one says it does not: it puts a cost
+# beside the public accounts.
+
+label: >-
+  Estimates from published data under named assumptions: what a Job
+  Guarantee could involve, not a forecast of what any government will do.
+
+provisional: >-
+  Provisional: the assumptions behind these figures have not all been
+  reviewed yet. Check them on the assumptions page before quoting a figure.
+
+not_claimed:
+  - >-
+    It counts the people who could take a place from the labour force survey.
+    It does not know how many would, which is why it shows three presets and
+    the source of every rate.
+  - >-
+    It works state by state on paper. It does not say how places would be
+    created, run or matched to people, which the European pilots show takes
+    years of local work.
+  - >-
+    At every uptake, it treats the places as additional work. It does not
+    model jobs displaced in firms or public services, nor people moving out
+    of the programme into other jobs over time.
+  - >-
+    Figures for small states and small groups often rest on survey cells
+    Eurostat flags as of low reliability; each state's grade shows how much.

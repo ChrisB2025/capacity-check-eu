@@ -1,5 +1,5 @@
 from django.contrib.auth import views as auth_views
-from django.urls import path
+from django.urls import include, path
 
 from web.results import views
 
@@ -23,4 +23,5 @@ urlpatterns = [
     path("data/", views.data, name="data"),
     path("reviewers/", views.reviewers, name="reviewers"),
     path("reviewers/feedback/", views.feedback_list, name="feedback_list"),
+    path("jg/", include("web.jg.urls")),
 ]

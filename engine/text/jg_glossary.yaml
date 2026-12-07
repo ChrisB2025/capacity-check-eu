@@ -1,0 +1,223 @@
+# The Job Guarantee modeller's glossary. Drives its tooltips, its glossary
+# page and docs/jg/glossary.md (regenerate with `python -m engine glossary`).
+# Same fields as glossary.yaml: slug, term, group, definition, why, optional
+# caveat, source {name, detail, url}. No placeholders.
+
+groups:
+  - The idea
+  - Who could take a place
+  - Young people
+
+terms:
+  - slug: job-guarantee
+    term: Job Guarantee
+    group: The idea
+    definition: >-
+      A standing public offer of paid work, at a set wage and with normal
+      employment rights, to anyone who wants a job and cannot find one.
+      Places are created locally in work that meets unmet needs: care, the
+      environment, local public services, culture, research. Taking a place is
+      voluntary and does not replace benefits for people who cannot work.
+    why: >-
+      It answers unemployment with paid work rather than with an income alone,
+      and the number of places rises in a downturn and falls as private hiring
+      picks up, without a new decision each time.
+    caveat: >-
+      No European country runs one for everyone. France's Territoires zero
+      chomeur de longue duree and Austria's Marienthal pilot offered jobs to
+      the long-term unemployed of particular places; this tool scales the idea
+      to every member state on paper.
+    source:
+      name: MMTUK, A counter-inflationary Job Guarantee for the United Kingdom (February 2026)
+      detail: sections 2 and 5, design features and what qualifies as a Job Guarantee job
+      url: https://mmtuk.pages.dev/Research/Job_Guarantee/20260222-A_counter-inflationary_job_guarantee_for_the_UK-v1.pdf
+
+  - slug: labour-market-slack
+    term: Labour market slack
+    group: Who could take a place
+    definition: >-
+      Everyone who wants work and does not have enough of it: the
+      unemployed, part-time workers who want more hours, people available to
+      work but not looking, and people looking but not yet able to start.
+    why: >-
+      The unemployment rate counts only the first group. Slack is the fuller
+      measure of people a Job Guarantee could employ.
+    caveat: >-
+      In the capacity check, "slack" means something else: a survey signal of
+      labour shortage in an industry. The two tools keep the words apart.
+    source:
+      name: Eurostat, Labour market slack (lfsi_sla_a)
+      detail: the four groups and the extended labour force, annual
+      url: https://ec.europa.eu/eurostat/statistics-explained/index.php/Labour_market_slack_-_employment_supply_and_demand_mismatch
+
+  - slug: extended-labour-force
+    term: Extended labour force
+    group: Who could take a place
+    definition: >-
+      The labour force (people in work plus the unemployed) plus the people
+      available but not seeking and those seeking but not yet available.
+    why: >-
+      Places are shown as a share of it, so states of different sizes can be
+      compared.
+    source:
+      name: Eurostat, Labour market slack (lfsi_sla_a)
+      detail: unit PC_ELF, percentage of the extended labour force
+      url: https://ec.europa.eu/eurostat/databrowser/view/lfsi_sla_a/default/table
+
+  - slug: long-term-unemployed
+    term: Long-term unemployed
+    group: Who could take a place
+    definition: >-
+      People unemployed for 12 months or more. The tool also splits out those
+      unemployed for 6 to 11 months and for less than 6 months.
+    why: >-
+      The longer people are out of work, the less likely they are to find a
+      job unaided and the more the gap damages health and future earnings.
+      Both European pilots were open to people out of work for a year or more.
+    source:
+      name: Eurostat, Long-term unemployment (une_ltu_a)
+      detail: LTU, ages 15 to 74, thousands
+      url: https://ec.europa.eu/eurostat/databrowser/view/une_ltu_a/default/table
+
+  - slug: underemployed-part-time
+    term: Part-time, want more hours
+    group: Who could take a place
+    definition: >-
+      Part-time workers who want to work more hours and could start them.
+      Eurostat calls them underemployed part-time workers.
+    why: >-
+      They keep their job and take the rest of a full-time week in the
+      programme, so each counts as part of a place.
+    caveat: >-
+      Eurostat does not publish how many extra hours they want. The tool uses
+      the gap between usual full-time and part-time hours in each state.
+    source:
+      name: Eurostat, Labour market slack (lfsi_sla_a)
+      detail: UEMP_PT, ages 15 to 74
+      url: https://ec.europa.eu/eurostat/databrowser/view/lfsi_sla_a/default/table
+
+  - slug: available-not-seeking
+    term: Available, not seeking
+    group: Who could take a place
+    definition: >-
+      People who want work and could start within two weeks but are not
+      looking, many because they have given up expecting to find any.
+    why: >-
+      A standing offer of work could reach people the unemployment count
+      misses, which is why the high preset includes them.
+    source:
+      name: Eurostat, Labour market slack (lfsi_sla_a)
+      detail: NSEEK_AVL, ages 15 to 74
+      url: https://ec.europa.eu/eurostat/databrowser/view/lfsi_sla_a/default/table
+
+  - slug: seeking-not-available
+    term: Seeking, not yet available
+    group: Who could take a place
+    definition: >-
+      People looking for work who cannot start within two weeks, for example
+      because they are finishing a course or arranging care.
+    why: >-
+      They are close to the labour market and could take a place once free.
+    caveat: Malta and Romania do not publish this group.
+    source:
+      name: Eurostat, Labour market slack (lfsi_sla_a)
+      detail: SEEK_NAVL, ages 15 to 74
+      url: https://ec.europa.eu/eurostat/databrowser/view/lfsi_sla_a/default/table
+
+  - slug: uptake
+    term: Uptake
+    group: Who could take a place
+    definition: >-
+      The share of each group assumed to take a place. Three presets (low,
+      middle, high) set a rate for each group; the custom setting lets the
+      reader set their own.
+    why: >-
+      How many people would join is the least certain number in any costing
+      of a Job Guarantee, so the tool shows a range and the source of every
+      rate rather than one figure.
+    caveat: >-
+      The presets follow the MMTUK paper's scenarios. No programme open to all
+      these groups has run in Europe, so none of the rates is measured.
+    source:
+      name: MMTUK, A counter-inflationary Job Guarantee for the United Kingdom (February 2026)
+      detail: section 9.1 and Table 9, the low and high uptake scenarios
+      url: https://mmtuk.pages.dev/Research/Job_Guarantee/20260222-A_counter-inflationary_job_guarantee_for_the_UK-v1.pdf
+
+  - slug: place
+    term: Place
+    group: Who could take a place
+    definition: >-
+      One full-time job in the programme for a year. A part-time worker who
+      wants more hours fills part of a place.
+    why: >-
+      Costs are worked out per place, so places, not people, drive the cost.
+    source:
+      name: Eurostat, Average number of usual weekly hours of work (lfsa_ewhun2)
+      detail: full-time and part-time hours, all industries
+      url: https://ec.europa.eu/eurostat/databrowser/view/lfsa_ewhun2/default/table
+
+  - slug: people-per-vacancy
+    term: People per open job
+    group: Who could take a place
+    definition: >-
+      People in labour market slack for each job vacancy firms report.
+    why: >-
+      Where there are many people for each open job, existing hiring cannot
+      absorb them, which is the gap a Job Guarantee fills.
+    caveat: >-
+      Firms do not report every opening, so this overstates the gap somewhat.
+      Denmark, Estonia and Italy publish no count of vacancies for 2025.
+    source:
+      name: Eurostat, Job vacancy statistics (jvs_q_nace2)
+      detail: JOBVAC, industries B to S, mean of four quarters
+      url: https://ec.europa.eu/eurostat/databrowser/view/jvs_q_nace2/default/table
+
+  - slug: low-reliability
+    term: Low reliability
+    group: Who could take a place
+    definition: >-
+      Eurostat's flag for survey estimates based on few respondents. The tool
+      keeps these values and grades each state by the share of its places
+      that rest on them: good (10% or less and nothing missing), limited (up
+      to a third, or a group missing), poor (more).
+    why: >-
+      Small states and small groups give the least certain figures, and a
+      reader should see where they are.
+    source:
+      name: Eurostat, Labour force survey methodology
+      detail: reliability limits and flag u
+      url: https://ec.europa.eu/eurostat/statistics-explained/index.php/EU_labour_force_survey_-_methodology
+
+  - slug: neet
+    term: NEET rate
+    group: Young people
+    definition: >-
+      The share of people aged 15 to 29 who are neither in employment nor in
+      education or training.
+    why: >-
+      It counts young people the unemployment rate can miss, including those
+      not looking for work.
+    source:
+      name: Eurostat, Young people neither in employment nor in education and training (edat_lfse_20)
+      detail: ages 15 to 29, percentage of the age group
+      url: https://ec.europa.eu/eurostat/databrowser/view/edat_lfse_20/default/table
+
+  - slug: exposed-industries
+    term: Industries exposed to automation
+    group: Young people
+    definition: >-
+      Information and communication, and professional, scientific and
+      technical services: the two industries where the ECB found the steepest
+      fall in employment of people aged 15 to 24 since early 2023.
+    why: >-
+      These are the entry routes for many graduates. A fall there is the
+      pattern people point to when they say artificial intelligence is
+      replacing entry-level work.
+    caveat: >-
+      The ECB says the evidence does not yet allow the fall to be attributed
+      to generative AI; part of it is a return to normal after unusually
+      strong hiring. Small states' figures are often of low reliability.
+    source:
+      name: ECB Economic Bulletin, Issue 5/2026, box on young people's employment
+      detail: youth employment down 18.6% in ICT and 5.3% in professional services, Q1 2023 to Q1 2026
+      url: https://www.ecb.europa.eu/press/economic-bulletin/focus/2026/html/ecb.ebbox202605_04~faa9ef5955.en.html

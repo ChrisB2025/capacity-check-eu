@@ -1,0 +1,21 @@
+{% extends "jg/base.html" %}{% load fmt %}
+{% block title %}Assumptions | Job Guarantee modeller{% endblock %}
+{% block content %}
+<div class="max-w-3xl">
+  <h1 class="text-2xl font-semibold tracking-tight">Assumptions</h1>
+  <p class="mt-2 text-stone-700">Every choice the figures rest on that is not a published number, with its source. Each is reviewed by a named person; a review covers the exact wording and value, and lapses if either changes. Until every assumption a run uses has a current review, the run is marked provisional. Reviews are recorded in the repository (<code>engine/jg/signoffs.yaml</code>) with <code>python -m engine jg signoff</code>, not on this page.</p>
+</div>
+{% for r in rows %}
+<article id="{{ r.a.key }}" class="mt-5 max-w-3xl scroll-mt-6 rounded-lg border border-stone-200 bg-white p-4 target:border-stone-500">
+  <p class="text-xs uppercase tracking-wide text-stone-500">{{ r.a.group }}</p>
+  <h2 class="font-semibold">{{ r.a.label }}</h2>
+  <p class="mt-1 text-sm text-stone-600">{{ r.a.unit }}</p>
+  {% if r.items %}
+  <table class="mt-2 text-sm"><tbody>{% for label, v in r.items %}<tr><td class="py-0.5 pr-6">{{ label }}</td><td class="py-0.5 text-right tabular-nums">{{ v|pct }}</td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="mt-2 text-sm font-medium">{{ r.a.value }}</p>{% endif %}
+  <p class="mt-2 text-sm text-stone-800">{{ r.a.description }}</p>
+  <p class="mt-2 text-sm text-stone-700"><strong>Source.</strong> <a class="underline" href="{{ r.a.source.url }}">{{ r.a.source.name }}</a>, {{ r.a.source.detail }}.</p>
+  <p class="mt-2 text-sm"><strong>Review.</strong> {{ r.status|capfirst }}{% if r.reviewed_by %}: {{ r.reviewed_by }}, {{ r.reviewed_on }}{% endif %}. <span class="text-stone-500">Set by {{ r.a.set_by }}.</span></p>
+</article>
+{% endfor %}
+{% endblock %}

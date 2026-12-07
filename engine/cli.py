@@ -8,6 +8,9 @@
 ``results``        run the full matrix and write docs/results/
 ``glossary``       write the threshold reference, docs/glossary.md, docs/data-ladder.md
 ``run``            run the model; refuses compositions not yet confirmed
+``jg``             the Job Guarantee modeller: run, signoff, assumptions,
+                   datacheck, testset, glossary (``fetch --group jg`` gets
+                   its data)
 """
 
 from __future__ import annotations
@@ -66,6 +69,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     fetch.add_argument("--only", nargs="+", help="Only these loader keys.")
     fetch.add_argument(
+        "--group",
+        choices=["capacity", "jg"],
+        default="capacity",
+        help="Capacity check sources (default) or the Job Guarantee modeller's.",
+    )
+    fetch.add_argument(
         "--force", action="store_true", help="Download again even if held."
     )
 
@@ -103,6 +112,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="Allow a composition not yet confirmed.",
     )
 
+    jg = sub.add_parser("jg", help="The Job Guarantee modeller.")
+    jg_sub = jg.add_subparsers(dest="jg_command", required=True)
+    jg_run = jg_sub.add_parser("run", help="Run and save one Job Guarantee run.")
+    jg_run.add_argument("--uptake", choices=["low", "mid", "high"], default="mid")
+    jg_run.add_argument("--ltu-months", type=int, choices=[6, 12], default=12)
+    jg_run.add_argument("--year", type=int, default=2025)
+    jg_sign = jg_sub.add_parser("signoff", help="Record a review of an assumption.")
+    jg_sign.add_argument("key", help="The assumption's key in assumptions.yaml.")
+    jg_sign.add_argument("--by", required=True, help="Reviewer, with organisation.")
+    jg_sign.add_argument("--on", required=True, help="Date of review, YYYY-MM-DD.")
+    jg_sign.add_argument("--note", default="", help="Optional note.")
+    jg_sub.add_parser(
+        "assumptions", help="List the assumptions and their review status."
+    )
+    jg_sub.add_parser("datacheck", help="Write docs/jg/data-check.md.")
+    jg_sub.add_parser("testset", help="Regenerate the Job Guarantee fixtures.")
+    jg_sub.add_parser("glossary", help="Write docs/jg/glossary.md.")
+
     run = sub.add_parser("run", help="Run the model for one shock.")
     run.add_argument(
         "--shock",
@@ -133,7 +160,12 @@ def cmd_fetch(args: argparse.Namespace) -> int:
             print(f"{src.key:20s} [{src.layer}] {src.publisher}: {src.dataset}")
             print(f"{'':20s} {src.location}")
         return 0
-    loaders = _loaders(args.force)
+    if args.group == "jg":
+        from engine.sources import eurostat_jg
+
+        loaders = eurostat_jg.loaders(args.force)
+    else:
+        loaders = _loaders(args.force)
     keys = args.only or list(loaders)
     unknown = set(keys) - set(loaders)
     if unknown:
@@ -149,11 +181,12 @@ def cmd_fetch(args: argparse.Namespace) -> int:
             print(f"  FAILED: {exc}", file=sys.stderr)
         else:
             print("  ok")
-    print(
-        "FIGARO 2025 edition is not fetched automatically: download it from "
-        "CIRCABC and run `python -m engine import-figaro`.",
-        file=sys.stderr,
-    )
+    if args.group == "capacity":
+        print(
+            "FIGARO 2025 edition is not fetched automatically: download it from "
+            "CIRCABC and run `python -m engine import-figaro`.",
+            file=sys.stderr,
+        )
     return EXIT_SOURCE_FAILED if failed else 0
 
 
@@ -204,10 +237,58 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_jg(args: argparse.Namespace) -> int:
+    from engine.jg import assumptions
+
+    if args.jg_command == "run":
+        from engine.jg import pipeline
+        from engine.jg.params import JGParams
+
+        res = pipeline.run(
+            JGParams(year=args.year, uptake=args.uptake, ltu_months=args.ltu_months)
+        )
+        print(pipeline.save(res))
+        return 0
+    if args.jg_command == "signoff":
+        try:
+            entry = assumptions.sign(args.key, args.by, args.on, args.note)
+        except (KeyError, ValueError) as exc:
+            print(f"Not signed: {exc}", file=sys.stderr)
+            return EXIT_BAD_ARGS
+        print(json.dumps(entry, indent=1))
+        return 0
+    if args.jg_command == "assumptions":
+        for a in assumptions.load().values():
+            r = assumptions.review(a)
+            who = (
+                f" ({r['reviewed_by']}, {r['reviewed_on']})" if r["reviewed_by"] else ""
+            )
+            print(f"{a.key:24s} {r['status']}{who}")
+        return 0
+    if args.jg_command == "datacheck":
+        from engine.jg import datacheck
+
+        print(datacheck.write())
+        return 0
+    if args.jg_command == "testset":
+        from engine.jg import testset as jg_testset
+
+        print(jg_testset.generate())
+        return 0
+    if args.jg_command == "glossary":
+        from engine.jg import text as jg_text
+
+        print(jg_text.write_glossary())
+        return 0
+    return EXIT_BAD_ARGS
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "fetch":
         return cmd_fetch(args)
+    if args.command == "jg":
+        return cmd_jg(args)
     if args.command == "import-figaro":
         return cmd_import_figaro(args)
     if args.command == "concordance":

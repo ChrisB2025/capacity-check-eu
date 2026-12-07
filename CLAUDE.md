@@ -17,3 +17,13 @@ Moved off Railway on 28 November 2026. The Railway services are stopped and will
 - **Labs sign-in from mml-eu:** `SSO_SHARED_SECRET` must stay identical to mml-eu's `LABS_SHARED_SECRET`.
 - **Server access:** `ssh -i ~/.ssh/ovh_vps_ed25519 ubuntu@57.129.197.32` from Chris's PC. Server layout, backups (nightly, encrypted, off-site) and restore notes: `C:\Users\chris\Dev\infra-migration` (`MIGRATION_PLAN.md`, `vps/`, `vps/backups/RESTORE.md`).
 
+
+## Job Guarantee modeller (`/jg/`, since 7 Dec 2026)
+
+A second tool in the same app: how many places a Job Guarantee would need in each member state, and (in later stages) what it costs, how it sits beside the EU fiscal rules and what it does to prices. Plan, stages and judgement calls: `docs/decisions.md` (7 December 2026 onward).
+
+- **Separate from the capacity check.** Engine in `engine/jg/` (own params, assumptions, pipeline, test set), web app `web/jg/` (`JGRun`, `JGRow`, own bridge), text in `engine/text/jg_*.yaml`, runs saved to `data/processed/jg_runs/`. Never change the capacity check's results, run ids or pages for it: `python -m engine testset` must give no diff, and `results/base.html` must render byte for byte the same while `JG_ACCESS` is off (its brand, nav and footer are blocks `jg/base.html` overrides).
+- **Access:** `JG_ACCESS` = `off` (default, 404) / `staff` / `login`, checked by `web/jg/access.py:jg_required` because `PUBLIC_READ_ONLY` opens every path.
+- **Data:** `python -m engine fetch --group jg` (never a bare `fetch` to add JG data). Files are `data/processed/jg_*.parquet`; copy new raw files and parquets to `/srv/capacity-check-eu/data` on the server before switching `JG_ACCESS` on. Coverage: `python -m engine jg datacheck` (`docs/jg/data-check.md`).
+- **Assumptions:** `engine/jg/assumptions.yaml`, reviews via `python -m engine jg signoff KEY --by "Name, Org" --on YYYY-MM-DD`; a review lapses when the wording or value changes. Runs are provisional until every assumption they use is reviewed.
+- **Commands:** `python -m engine jg run|assumptions|signoff|datacheck|testset|glossary`. Tests: `tests/test_jg.py`.

@@ -1,0 +1,145 @@
+{% extends "jg/base.html" %}{% load fmt jg_explain %}
+{% block title %}Job Guarantee run {{ run.run_id }}{% endblock %}
+{% block content %}
+{% include "jg/_provisional.html" %}
+<header class="mb-6">
+  <p class="text-sm text-stone-500">Run {{ run.run_id }} &middot; labour force survey {{ p.year }} &middot; {{ uptake_label }} uptake &middot; long-term from {{ p.ltu_months }} months</p>
+  <h1 class="mt-1 text-2xl font-semibold tracking-tight">Places a Job Guarantee would need, by member state</h1>
+</header>
+
+<nav class="mb-6 flex flex-wrap gap-x-3 gap-y-1 text-sm" aria-label="On this page">
+  <a href="#eu" class="underline">EU and euro area</a>
+  <a href="#states" class="underline">Member states</a>
+  <a href="#young" class="underline">Young people and graduates</a>
+  <a href="#assumptions" class="underline">Assumptions used</a>
+  <a href="#downloads" class="underline">Downloads and sources</a>
+</nav>
+
+<section id="eu" class="grid gap-4 sm:grid-cols-2">
+  {% if eu %}{% include "jg/_aggregate.html" with a=eu %}{% endif %}
+  {% if ea %}{% include "jg/_aggregate.html" with a=ea %}{% endif %}
+</section>
+
+<section class="mt-6 panel">
+  <h2 class="font-semibold">The uptake in this run {% jg_term "uptake" "" %}</h2>
+  <table class="mt-2 text-sm">
+    <tbody>
+    {% for label, rate in rates %}<tr><td class="py-0.5 pr-6 text-stone-700">{{ label }}</td><td class="py-0.5 text-right tabular-nums">{{ rate|pct }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="mt-2 text-sm"><a class="underline" href="{% url 'jg:start' %}?uptake=low&ltu={{ p.ltu_months }}">Low</a> &middot; <a class="underline" href="{% url 'jg:start' %}?uptake=mid&ltu={{ p.ltu_months }}">Middle</a> &middot; <a class="underline" href="{% url 'jg:start' %}?uptake=high&ltu={{ p.ltu_months }}">High</a> &middot; long-term from <a class="underline" href="{% url 'jg:start' %}?uptake={{ p.uptake }}&ltu=12">12</a> or <a class="underline" href="{% url 'jg:start' %}?uptake={{ p.uptake }}&ltu=6">6</a> months</p>
+</section>
+
+<section id="states" class="mt-10">
+  <h2 class="text-lg font-semibold">Member states</h2>
+  <p class="mt-1 text-sm text-stone-600">Sort by <a class="underline{% if sort == 'places_share_elf' %} font-semibold{% endif %}" href="?sort=places_share_elf">share of the labour force</a>, <a class="underline{% if sort == 'places' %} font-semibold{% endif %}" href="?sort=places">places</a>, <a class="underline{% if sort == 'slack_per_vacancy' %} font-semibold{% endif %}" href="?sort=slack_per_vacancy">people per open job</a> or <a class="underline{% if sort == 'name' %} font-semibold{% endif %}" href="?sort=name">name</a>. Select a state for its groups.</p>
+  <div class="mt-3 overflow-x-auto rounded border border-stone-200 bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
+        <tr>
+          <th class="px-3 py-2">Member state</th>
+          <th class="px-3 py-2 text-right">In slack {% jg_term "labour-market-slack" "" %}</th>
+          <th class="px-3 py-2 text-right">Taking part</th>
+          <th class="px-3 py-2 text-right">Places {% jg_term "place" "" %}</th>
+          <th class="px-3 py-2 text-right">Share of labour force {% jg_term "extended-labour-force" "" %}</th>
+          <th class="px-3 py-2 text-right">People per open job {% jg_term "people-per-vacancy" "" %}</th>
+          <th class="px-3 py-2">Data quality {% jg_term "low-reliability" "" %}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+      {% for r in states %}
+        <tr>
+          <td class="px-3 py-1.5"><a class="underline" href="{% url 'jg:country' run.run_id r.country %}">{{ r.name }}</a>{% if not r.euro %} <span class="text-xs text-stone-500">(not euro)</span>{% endif %}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ r.slack_persons|hundreds }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ r.participants|hundreds }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ r.places|hundreds }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ r.places_share_elf|pct:1 }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ r.slack_per_vacancy|num:1 }}</td>
+          <td class="px-3 py-1.5"><span class="dq dq-{{ r.data_quality }}" title="{{ r.data_quality_flags }}">{{ r.data_quality }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-2 text-xs text-stone-500">Persons to the nearest hundred. People per open job uses everyone in slack and the mean of four quarters of job vacancies; n/a where the state publishes none.</p>
+</section>
+
+<section id="young" class="mt-10">
+  <h2 class="text-lg font-semibold">Young people and graduates</h2>
+  <div class="mt-2 max-w-3xl space-y-2 text-sm text-stone-700">
+    <p>Entry-level work for graduates is where people expect automation to bite first. The ECB found employment of people aged 15 to 24 down 18.6% in information and communication and 5.3% in professional services between early 2023 and early 2026, while it says the evidence does not yet pin the fall on artificial intelligence. {% jg_term "exposed-industries" "Which industries" %}</p>
+    <p>A Job Guarantee offers one wage for every place, so graduates would take places in work that uses what they know: care, the environment, research assistance, local public services. The columns below show how many of the people taking part are young or hold a degree. Eurostat does not publish age, education and length of unemployment together, so each share is worked out on its own; the state pages say how.</p>
+  </div>
+  <div class="mt-3 overflow-x-auto rounded border border-stone-200 bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
+        <tr>
+          <th class="px-3 py-2">Member state</th>
+          <th class="px-3 py-2 text-right">Taking part: under 25</th>
+          <th class="px-3 py-2 text-right">under 30</th>
+          <th class="px-3 py-2 text-right">with a degree</th>
+          <th class="px-3 py-2 text-right">Slack rate, 15 to 29</th>
+          <th class="px-3 py-2 text-right">NEET rate {% jg_term "neet" "" %}</th>
+          <th class="px-3 py-2 text-right">Young employed in exposed industries, change since {{ youth_eu.base_year|default:"2023" }}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+      {% for y in youth_states %}{% with w=who|get:y.country %}
+        <tr>
+          <td class="px-3 py-1.5">{{ y.name }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ w.participants_under25|pct }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ w.participants_under30|pct }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ w.participants_tertiary|pct }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ y.slack_rate_15_29|pct:1 }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ y.neet_rate_15_29|pct:1 }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ y.young_jm_change|pct }}{% if y.young_jm_low_reliability %} <span class="text-xs text-stone-500">(low reliability)</span>{% endif %}</td>
+        </tr>
+      {% endwith %}{% endfor %}
+      {% if youth_eu %}
+        <tr class="bg-stone-50 font-medium">
+          <td class="px-3 py-1.5">{{ youth_eu.name }}</td>
+          <td class="px-3 py-1.5" colspan="3"></td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ youth_eu.slack_rate_15_29|pct:1 }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ youth_eu.neet_rate_15_29|pct:1 }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ youth_eu.young_jm_change|pct }}</td>
+        </tr>
+      {% endif %}
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-2 text-xs text-stone-500">Exposed industries: information and communication (J) and professional, scientific and technical services (M), people aged 15 to 24, annual labour force survey.</p>
+</section>
+
+<section id="assumptions" class="mt-10">
+  <h2 class="text-lg font-semibold">Assumptions used</h2>
+  <div class="mt-3 overflow-x-auto rounded border border-stone-200 bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
+        <tr><th class="px-3 py-2">Assumption</th><th class="px-3 py-2">Source</th><th class="px-3 py-2">Review</th></tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+      {% for a in assumptions %}
+        <tr>
+          <td class="px-3 py-1.5"><a class="underline" href="{% url 'jg:assumptions' %}#{{ a.key }}">{{ a.label }}</a></td>
+          <td class="px-3 py-1.5"><a class="underline" href="{{ a.source_url }}">{{ a.source_name }}</a></td>
+          <td class="px-3 py-1.5">{{ a.status }}{% if a.reviewed_by %} ({{ a.reviewed_by }}, {{ a.reviewed_on }}){% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="downloads" class="mt-10">
+  <h2 class="text-lg font-semibold">Downloads and sources</h2>
+  <p class="mt-1 text-sm text-stone-700">CSV: {% for t in csv_tables %}<a class="underline" href="{% url 'jg:csv' run.run_id t %}">{{ t }}</a>{% if not forloop.last %} &middot; {% endif %}{% endfor %}. Each file starts with the run id and the label.</p>
+  <div class="mt-3 overflow-x-auto rounded border border-stone-200 bg-white">
+    <table class="min-w-full text-xs">
+      <thead class="bg-stone-50 text-left uppercase tracking-wide text-stone-600"><tr><th class="px-3 py-2">File</th><th class="px-3 py-2">Role</th><th class="px-3 py-2">SHA-256</th></tr></thead>
+      <tbody class="divide-y divide-stone-100">
+      {% for s in run.manifest.sources %}<tr><td class="px-3 py-1">{{ s.file }}</td><td class="px-3 py-1">{{ s.role }}</td><td class="px-3 py-1 font-mono">{{ s.sha256|truncatechars:17 }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

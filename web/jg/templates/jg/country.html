@@ -1,0 +1,64 @@
+{% extends "jg/base.html" %}{% load fmt jg_explain %}
+{% block title %}{{ c.name }} | Job Guarantee run {{ run.run_id }}{% endblock %}
+{% block content %}
+{% include "jg/_provisional.html" %}
+<p class="text-sm"><a class="underline" href="{% url 'jg:run' run.run_id %}">All member states</a></p>
+<h1 class="mt-2 text-2xl font-semibold tracking-tight">{{ c.name }}</h1>
+<p class="mt-1 text-sm text-stone-600">Run {{ run.run_id }} &middot; labour force survey {{ p.year }} &middot; {% if c.euro %}euro area member{% else %}outside the euro area{% endif %}</p>
+
+<section class="mt-6 grid gap-4 sm:grid-cols-3">
+  <div class="panel"><p class="text-sm text-stone-600">Full-time places {% jg_term "place" "" %}</p><p class="mt-1 text-2xl font-semibold">{{ c.places|hundreds }}</p><p class="text-sm text-stone-700">{{ c.places_share_elf|pct:1 }} of the extended labour force</p></div>
+  <div class="panel"><p class="text-sm text-stone-600">People taking part</p><p class="mt-1 text-2xl font-semibold">{{ c.participants|hundreds }}</p><p class="text-sm text-stone-700">of {{ c.slack_persons|hundreds }} in slack</p></div>
+  <div class="panel"><p class="text-sm text-stone-600">People per open job {% jg_term "people-per-vacancy" "" %}</p><p class="mt-1 text-2xl font-semibold">{{ c.slack_per_vacancy|num:1 }}</p><p class="text-sm text-stone-700">{% if c.vacancies %}{{ c.vacancies|hundreds }} vacancies, {{ c.vacancies_basis }}, {{ c.vacancies_year|floatformat:0 }}{% else %}no vacancy count published{% endif %}</p></div>
+</section>
+
+<section class="mt-8">
+  <h2 class="text-lg font-semibold">By group</h2>
+  <div class="mt-3 overflow-x-auto rounded border border-stone-200 bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
+        <tr><th class="px-3 py-2">Group</th><th class="px-3 py-2 text-right">People</th><th class="px-3 py-2 text-right">Uptake {% jg_term "uptake" "" %}</th><th class="px-3 py-2 text-right">Hours of a place each</th><th class="px-3 py-2 text-right">Taking part</th><th class="px-3 py-2 text-right">Places</th><th class="px-3 py-2">Note</th></tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+      {% for g in groups %}
+        <tr>
+          <td class="px-3 py-1.5">{{ g.group_label }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ g.persons|hundreds }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ g.uptake|pct }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ g.fte_per_person|pct }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ g.participants|hundreds }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ g.places|hundreds }}</td>
+          <td class="px-3 py-1.5 text-xs text-stone-600">{% if g.persons == None %}not published{% elif g.low_reliability %}low reliability{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-2 text-sm text-stone-700">Data quality: <span class="dq dq-{{ c.data_quality }}">{{ c.data_quality }}</span>{% if c.data_quality_flags %} ({{ c.data_quality_flags }}){% endif %}. {% jg_term "low-reliability" "How it is graded" %}</p>
+</section>
+
+{% if who %}
+<section class="mt-8 max-w-3xl">
+  <h2 class="text-lg font-semibold">Who would take part</h2>
+  <table class="mt-2 text-sm">
+    <tbody>
+      <tr><td class="py-0.5 pr-6">Under 25</td><td class="py-0.5 text-right tabular-nums">{{ who.participants_under25|pct }}</td><td class="py-0.5 pl-4 text-right tabular-nums text-stone-600">{{ who.participants_under25_persons|hundreds }}</td></tr>
+      <tr><td class="py-0.5 pr-6">Under 30</td><td class="py-0.5 text-right tabular-nums">{{ who.participants_under30|pct }}</td><td class="py-0.5 pl-4 text-right tabular-nums text-stone-600">{{ who.participants_under30_persons|hundreds }}</td></tr>
+      <tr><td class="py-0.5 pr-6">With a degree</td><td class="py-0.5 text-right tabular-nums">{{ who.participants_tertiary|pct }}</td><td class="py-0.5 pl-4 text-right tabular-nums text-stone-600">{{ who.participants_tertiary_persons|hundreds }}</td></tr>
+    </tbody>
+  </table>
+  <p class="mt-2 text-xs text-stone-500">Each share is worked out separately from Eurostat's published splits of each group by age and by education. {{ who.mix_note|capfirst }}.</p>
+</section>
+{% endif %}
+
+{% if youth %}
+<section class="mt-8 max-w-3xl">
+  <h2 class="text-lg font-semibold">Young people</h2>
+  <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-700">
+    <li>Slack rate aged 15 to 29: {{ youth.slack_rate_15_29|pct:1 }}, against {{ youth.slack_rate_15_74|pct:1 }} for everyone aged 15 to 74.</li>
+    <li>Unemployment rate aged 15 to 24: {{ youth.unemployed_rate_15_24|pct:1 }}. {% jg_term "neet" "NEET rate" %} aged 15 to 29: {{ youth.neet_rate_15_29|pct:1 }}.</li>
+    <li>Employed aged 15 to 24 in the {% jg_term "exposed-industries" "exposed industries" %}: {{ youth.young_jm_employed|hundreds }}, {{ youth.young_jm_change|pct }} since {{ youth.base_year }}{% if youth.young_jm_low_reliability %} (low reliability){% endif %}; all employed aged 15 to 24: {{ youth.young_employed_change|pct }}.</li>
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

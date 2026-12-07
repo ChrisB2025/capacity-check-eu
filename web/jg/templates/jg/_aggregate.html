@@ -1,0 +1,6 @@
+{% load fmt jg_explain %}<div class="panel">
+  <h2 class="font-semibold">{{ a.name }}</h2>
+  <p class="mt-1 text-3xl font-semibold tracking-tight">{{ a.places|millions }}m <span class="text-base font-normal text-stone-600">full-time places</span></p>
+  <p class="text-sm text-stone-700">{{ a.places_share_elf|pct:1 }} of the extended labour force; {{ a.participants|millions }}m people taking part out of {{ a.slack_persons|millions }}m in slack.</p>
+  <p class="mt-2 text-xs text-stone-500">Sum of {{ a.states_included|num }} member states. Eurostat's own aggregate for slack: {{ a.eurostat_slack_persons|millions:2 }}m. Data quality: {{ a.data_quality_flags }}. People per open job: {{ a.slack_per_vacancy|num:1 }} ({{ a.vacancies_basis }}).</p>
+</div>

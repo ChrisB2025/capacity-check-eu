@@ -1,0 +1,330 @@
+"""The Job Guarantee modeller: engine, text and the hidden web section.
+
+Unit tests use small inline frames and need no data. The fixed test set and
+the page tests that run the engine are skipped when the processed
+``jg_*.parquet`` files are absent.
+"""
+
+import json
+import re
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from engine.jg import assumptions, data, participants, testset
+from engine.jg import text as jg_text
+from engine.jg.params import GROUPS, JGParams
+from engine.sources._common import PROCESSED_DIR
+
+HAVE_JG_DATA = (PROCESSED_DIR / "jg_lfsi_sla_a.parquet").exists()
+needs_data = pytest.mark.skipif(not HAVE_JG_DATA, reason="JG data not present")
+TEMPLATES = Path(__file__).resolve().parents[1] / "web" / "jg" / "templates"
+
+
+# Engine, on synthetic frames ---------------------------------------------
+
+
+def _frame(keys: list[str], rows: list[tuple]) -> pd.DataFrame:
+    cols = keys + ["obs_value", "obs_flag"]
+    return pd.DataFrame(rows, columns=cols)
+
+
+def _synthetic_lookups(flag_pt: str = "") -> dict:
+    y = 2025
+    sla = _frame(
+        ["geo", "wstatus", "age", "unit", "year"],
+        [
+            ("AT", "UNE", "Y15-74", "THS_PER", y, 300.0, ""),
+            ("AT", "UEMP_PT", "Y15-74", "THS_PER", y, 100.0, flag_pt),
+            ("AT", "NSEEK_AVL", "Y15-74", "THS_PER", y, 80.0, ""),
+            ("AT", "SEEK_NAVL", "Y15-74", "THS_PER", y, 20.0, ""),
+            ("AT", "SLACK", "Y15-74", "THS_PER", y, 500.0, ""),
+            ("AT", "SLACK", "Y15-74", "PC_ELF", y, 10.0, ""),
+        ],
+    )
+    ltu = _frame(
+        ["geo", "indic_em", "unit", "year"], [("AT", "LTU", "THS_PER", y, 90.0, "")]
+    )
+    dur = _frame(
+        ["geo", "age", "duration", "year"], [("AT", "Y15-74", "M6-11", y, 60.0, "")]
+    )
+    hours = _frame(
+        ["geo", "worktime", "year"],
+        [("AT", "FT", y, 40.0, ""), ("AT", "PT", y, 20.0, "")],
+    )
+    return {
+        "sla": data.Lookup(sla, ["geo", "wstatus", "age", "unit", "year"]),
+        "ltu": data.Lookup(ltu, ["geo", "indic_em", "unit", "year"]),
+        "dur": data.Lookup(dur, ["geo", "age", "duration", "year"]),
+        "hours": data.Lookup(hours, ["geo", "worktime", "year"]),
+    }
+
+
+def test_groups_split_unemployment_and_convert_part_time():
+    lk = _synthetic_lookups()
+    params = JGParams(uptake="high", countries=("AT",))
+    g = participants.groups_table(params, lk).set_index("group")
+    assert g.at["une_12plus", "persons"] == 90_000
+    assert g.at["une_6_11", "persons"] == 60_000
+    assert g.at["une_lt6", "persons"] == 150_000  # 300 - 90 - 60 thousand
+    # A part-timer wanting more hours lacks (40 - 20) / 40 of a full week.
+    assert g.at["uemp_pt", "fte_per_person"] == pytest.approx(0.5)
+    r = participants.rates(params)
+    assert g.at["uemp_pt", "places"] == pytest.approx(100_000 * r["uemp_pt"] * 0.5)
+    for grp in GROUPS:
+        assert g.at[grp, "participants"] == pytest.approx(g.at[grp, "persons"] * r[grp])
+
+
+def test_low_reliability_flag_is_carried():
+    lk = _synthetic_lookups(flag_pt="u")
+    g = participants.groups_table(JGParams(countries=("AT",)), lk).set_index("group")
+    assert bool(g.at["uemp_pt", "low_reliability"])
+    assert not bool(g.at["une_12plus", "low_reliability"])
+
+
+def test_rates_presets_six_months_and_custom():
+    low = participants.rates(JGParams(uptake="low"))
+    assert low["une_12plus"] == 1.0 and low["une_6_11"] == 0.0
+    six = participants.rates(JGParams(uptake="low", ltu_months=6))
+    assert six["une_6_11"] == 1.0
+    custom = participants.rates(JGParams(uptake="custom", rates=(("uemp_pt", 0.2),)))
+    mid = participants.rates(JGParams(uptake="mid"))
+    assert custom["uemp_pt"] == 0.2
+    assert {k: v for k, v in custom.items() if k != "uemp_pt"} == {
+        k: v for k, v in mid.items() if k != "uemp_pt"
+    }
+    for preset in ("low", "mid", "high"):
+        assert participants.rates(JGParams(uptake=preset))["une_lt6"] == 0.0
+
+
+def test_params_refuse_bad_values():
+    with pytest.raises(ValueError):
+        JGParams(uptake="huge")
+    with pytest.raises(ValueError):
+        JGParams(ltu_months=9)
+    with pytest.raises(ValueError):
+        JGParams(uptake="mid", rates=(("uemp_pt", 0.2),))
+    with pytest.raises(ValueError):
+        JGParams(uptake="custom", rates=(("uemp_pt", 1.5),))
+
+
+# Sign-off --------------------------------------------------------------
+
+
+@pytest.fixture
+def tmp_assumptions(tmp_path, monkeypatch):
+    src = assumptions.ASSUMPTIONS_YAML.read_text(encoding="utf-8")
+    a = tmp_path / "assumptions.yaml"
+    a.write_text(src, encoding="utf-8")
+    s = tmp_path / "signoffs.yaml"
+    s.write_text("# header kept\nsignoffs: []\n", encoding="utf-8")
+    monkeypatch.setattr(assumptions, "ASSUMPTIONS_YAML", a)
+    monkeypatch.setattr(assumptions, "SIGNOFFS_YAML", s)
+    assumptions.clear_cache()
+    yield a, s
+    assumptions.clear_cache()
+
+
+def test_signoff_holds_until_the_assumption_changes(tmp_assumptions):
+    a_path, s_path = tmp_assumptions
+    a = assumptions.get("uptake_low")
+    assert assumptions.review(a)["status"] == "not yet reviewed"
+    assumptions.sign("uptake_low", by="A Reviewer, Somewhere", on="2026-12-07")
+    assert s_path.read_text(encoding="utf-8").startswith("# header kept")
+    assert assumptions.review(assumptions.get("uptake_low"))["status"] == "signed off"
+    # A slider value, or an edit to the file, makes the review lapse.
+    changed = a.with_value({**a.value, "une_6_11": 0.25})
+    assert assumptions.review(changed)["status"] == "changed since review"
+    a_path.write_text(
+        a_path.read_text(encoding="utf-8").replace(
+            "Everyone unemployed for a year or more", "Everyone unemployed a year+", 1
+        ),
+        encoding="utf-8",
+    )
+    assumptions.clear_cache()
+    assert (
+        assumptions.review(assumptions.get("uptake_low"))["status"]
+        == "changed since review"
+    )
+
+
+def test_every_assumption_is_complete():
+    for a in assumptions.load().values():
+        assert a.kind in assumptions.KINDS, a.key
+        for k in ("name", "url", "detail"):
+            assert a.source.get(k), (a.key, k)
+        if a.key.startswith("uptake_"):
+            assert set(a.value) == set(GROUPS), a.key
+            assert all(0 <= v <= 1 for v in a.value.values()), a.key
+
+
+# Text ------------------------------------------------------------------
+
+
+def test_jg_glossary_is_complete():
+    slugs = [t["slug"] for t in jg_text.glossary()]
+    assert len(slugs) == len(set(slugs))
+    groups = set(jg_text.groups())
+    for t in jg_text.glossary():
+        assert t["group"] in groups, t["slug"]
+        for k in ("term", "definition", "why"):
+            assert t.get(k), (t["slug"], k)
+        assert t["source"]["url"].startswith("https://"), t["slug"]
+    assert jg_text.label() and jg_text.not_claimed()
+
+
+def test_every_jg_term_in_templates_exists():
+    slugs = {t["slug"] for t in jg_text.glossary()}
+    used = set()
+    for f in TEMPLATES.rglob("*.html"):
+        used |= set(re.findall(r'jg_term "([a-z0-9-]+)"', f.read_text("utf-8")))
+    assert used and used <= slugs, sorted(used - slugs)
+
+
+def test_jg_glossary_markdown_is_in_sync():
+    assert (
+        jg_text.GLOSSARY_MD.read_text(encoding="utf-8") == jg_text.glossary_markdown()
+    ), "docs/jg/glossary.md is out of date: run `python -m engine jg glossary`"
+
+
+def test_jg_text_avoids_currency_user_wording():
+    for name in ("jg_glossary", "jg_limits"):
+        body = (jg_text.TEXT_DIR / f"{name}.yaml").read_text(encoding="utf-8")
+        assert "currency user" not in body.lower(), name
+
+
+# Fixed test set ----------------------------------------------------------
+
+
+@needs_data
+@pytest.mark.parametrize("name", list(testset.CASES))
+def test_jg_case_reproduces(name):
+    f = testset.FIXTURE_DIR / f"{name}_participants.csv"
+    if not f.exists():
+        pytest.skip("fixtures not present")
+    expected = json.loads(
+        (testset.FIXTURE_DIR / f"{name}_manifest.json").read_text(encoding="utf-8")
+    )
+    res = testset.run_case(name)
+    assert res.manifest["params"] == expected["params"]
+    assert res.manifest["rates"] == expected["rates"]
+    want = pd.read_csv(f)
+    got = testset.outputs(res).reset_index(drop=True)
+    pd.testing.assert_frame_equal(got, want, check_dtype=False, rtol=1e-9, atol=1e-9)
+
+
+@needs_data
+def test_eu_sum_matches_eurostat_aggregate():
+    res = testset.run_case("mid")
+    p = res.tables["participants"].set_index("country")
+    eu = p.loc["EU27_2020"]
+    assert eu["states_included"] == 27
+    assert abs(eu["slack_persons"] - eu["eurostat_slack_persons"]) < 0.001 * (
+        eu["eurostat_slack_persons"]
+    )
+    low = testset.run_case("low").tables["participants"].set_index("country")
+    high = testset.run_case("high").tables["participants"].set_index("country")
+    assert (
+        low.loc["EU27_2020", "places"] < eu["places"] < high.loc["EU27_2020", "places"]
+    )
+
+
+# Web -------------------------------------------------------------------
+
+
+@pytest.fixture
+def users(db):
+    from django.contrib.auth.models import User
+
+    return {
+        "staff": User.objects.create_user("staff", password="x", is_staff=True),
+        "member": User.objects.create_user("member", password="x"),
+    }
+
+
+PAGES = ["/jg/", "/jg/assumptions/", "/jg/glossary/"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("public", [False, True])
+def test_section_absent_when_off(client, settings, users, public):
+    settings.JG_ACCESS = "off"
+    settings.PUBLIC_READ_ONLY = public
+    client.force_login(users["staff"])
+    for url in PAGES:
+        assert client.get(url).status_code == 404, url
+
+
+@pytest.mark.django_db
+def test_login_required_even_in_public_read_only(client, settings):
+    settings.JG_ACCESS = "login"
+    settings.PUBLIC_READ_ONLY = True
+    for url in PAGES:
+        r = client.get(url)
+        assert r.status_code == 302 and "/login/" in r["Location"], url
+
+
+@pytest.mark.django_db
+def test_staff_mode(client, settings, users):
+    settings.JG_ACCESS = "staff"
+    settings.PUBLIC_READ_ONLY = True
+    client.force_login(users["member"])
+    assert client.get("/jg/glossary/").status_code == 404
+    client.force_login(users["staff"])
+    assert client.get("/jg/glossary/").status_code == 200
+
+
+@pytest.mark.django_db
+def test_login_mode_opens_to_members(client, settings, users):
+    settings.JG_ACCESS = "login"
+    client.force_login(users["member"])
+    page = client.get("/jg/assumptions/").content.decode()
+    for a in assumptions.load().values():
+        assert f'id="{a.key}"' in page
+    assert jg_text.label() in page.replace("&#x27;", "'")
+
+
+@pytest.mark.django_db
+def test_capacity_nav_links_only_when_visible(client, settings, users):
+    settings.PUBLIC_READ_ONLY = True
+    client.force_login(users["member"])
+    settings.JG_ACCESS = "off"
+    assert "/jg/" not in client.get("/glossary/").content.decode()
+    settings.JG_ACCESS = "staff"
+    assert "/jg/" not in client.get("/glossary/").content.decode()
+    settings.JG_ACCESS = "login"
+    assert 'href="/jg/"' in client.get("/glossary/").content.decode()
+
+
+@needs_data
+@pytest.mark.django_db
+def test_stored_rows_equal_engine_and_pages_render(client, settings, users):
+    from web.jg import bridge
+    from web.jg.models import JGRow, JGRun
+
+    settings.JG_ACCESS = "login"
+    client.force_login(users["member"])
+    res = testset.run_case("mid")
+    run = bridge.execute(res.params)
+    assert run.run_id == res.run_id
+    assert bridge.execute(res.params).pk == run.pk  # found, not rerun
+    for table in ("participants", "groups"):
+        stored = pd.DataFrame(
+            [r.data for r in JGRow.objects.filter(run=run, table=table)]
+        )
+        want = res.tables[table].reset_index(drop=True)
+        pd.testing.assert_frame_equal(
+            stored[want.columns], want, check_dtype=False, rtol=0, atol=0
+        )
+    assert client.get("/jg/").status_code == 200
+    assert JGRun.objects.count() == 3  # the three presets
+    assert client.get(f"/jg/run/{run.run_id}/").status_code == 200
+    assert client.get(f"/jg/run/{run.run_id}/country/FR/").status_code == 200
+    assert client.get(f"/jg/run/{run.run_id}/country/XX/").status_code == 404
+    lines = client.get(f"/jg/run/{run.run_id}/csv/participants.csv").content
+    lines = lines.decode().splitlines()
+    assert lines[0].startswith(f"# Job Guarantee run {run.run_id}")
+    assert lines[1] == f"# {jg_text.label()}"
+    r = client.get("/jg/start/?uptake=high&ltu=6")
+    assert r.status_code == 302 and "/jg/run/" in r["Location"]

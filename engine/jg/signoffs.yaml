@@ -1,0 +1,5 @@
+# Reviews of the assumptions in assumptions.yaml. Written by
+#   python -m engine jg signoff <key> --by "Name, organisation" --on YYYY-MM-DD
+# Do not edit fingerprints by hand: a sign-off counts only while its
+# fingerprint matches the assumption as it stands.
+signoffs: []

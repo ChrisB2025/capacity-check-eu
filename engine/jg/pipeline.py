@@ -1,0 +1,119 @@
+"""A full Job Guarantee run.
+
+``run(params)`` returns the result tables; ``save(result)`` writes them with
+a manifest to ``data/processed/jg_runs/<run_id>/`` (apart from the capacity
+check's ``runs/``). The run id comes from the parameters, the assumptions,
+the sign-offs and the checksums of every data file read, so the same inputs
+always give the same id. A run is provisional while any assumption it uses
+lacks a valid sign-off, or a setting departs from a reviewed preset.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import pandas as pd
+
+from engine import __version__
+from engine.jg import assumptions, participants
+from engine.jg import data as jgdata
+from engine.jg.params import JGParams, from_dict
+from engine.sources._common import PROCESSED_DIR, utc_now
+
+JG_RUNS_DIR = PROCESSED_DIR / "jg_runs"
+DATASETS = [
+    "lfsi_sla_a",
+    "une_ltu_a",
+    "lfsa_ugad",
+    "lfsa_ewhun2",
+    "lfsa_sup_edu",
+    "une_educ_a",
+    "edat_lfse_20",
+    "lfsa_egan2",
+    "jvs_q_nace2",
+]
+TABLES = ("participants", "groups", "who", "youth", "assumptions")
+
+
+@dataclass
+class Result:
+    run_id: str
+    params: JGParams
+    manifest: dict
+    tables: dict[str, pd.DataFrame] = field(default_factory=dict)
+
+
+def sources() -> list[dict]:
+    """Every file a run reads, with its checksum. Cheap: no table is loaded."""
+    return (
+        jgdata.sources(DATASETS) + jgdata.static_sources() + assumptions.source_files()
+    )
+
+
+def run_id_for(params: JGParams, srcs: list[dict] | None = None) -> str:
+    """The id a run with these parameters gets from the current files."""
+    srcs = sources() if srcs is None else srcs
+    blob = json.dumps({"params": params.as_dict(), "sources": srcs}, sort_keys=True)
+    return hashlib.sha256(blob.encode()).hexdigest()[:12]
+
+
+def run(params: JGParams) -> Result:
+    groups = participants.groups_table(params)
+    part = participants.participants_table(params, groups)
+    who = participants.who_table(params, groups)
+    youth = participants.youth_table(params)
+    used = participants.used_assumptions(params)
+    assumption_table = assumptions.table(used)
+
+    srcs = sources()
+    run_id = run_id_for(params, srcs)
+    reasons = []
+    if not assumptions.all_signed(used):
+        n = int((assumption_table["status"] != "signed off").sum())
+        reasons.append(f"{n} of {len(used)} assumptions not yet reviewed")
+    if params.uptake == "custom":
+        reasons.append("custom uptake rates")
+    manifest = {
+        "run_id": run_id,
+        "tool": "jg",
+        "engine_version": __version__,
+        "created": utc_now().isoformat(),
+        "params": params.as_dict(),
+        "rates": participants.rates(params),
+        "sources": srcs,
+        "provisional": bool(reasons),
+        "provisional_reasons": reasons,
+    }
+    tables = {
+        "participants": part,
+        "groups": groups,
+        "who": who,
+        "youth": youth,
+        "assumptions": assumption_table,
+    }
+    return Result(run_id, params, manifest, tables)
+
+
+def save(result: Result) -> Path:
+    out = JG_RUNS_DIR / result.run_id
+    out.mkdir(parents=True, exist_ok=True)
+    for name, df in result.tables.items():
+        df.to_csv(out / f"{name}.csv", index=False, lineterminator="\n")
+    (out / "manifest.json").write_text(
+        json.dumps(result.manifest, indent=1), encoding="utf-8"
+    )
+    return out
+
+
+def load(run_id: str) -> Result:
+    out = JG_RUNS_DIR / run_id
+    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    tables = {
+        name: pd.read_csv(out / f"{name}.csv", keep_default_na=False, na_values=[""])
+        for name in TABLES
+        if (out / f"{name}.csv").exists()
+    }
+    return Result(run_id, from_dict(manifest["params"]), manifest, tables)
