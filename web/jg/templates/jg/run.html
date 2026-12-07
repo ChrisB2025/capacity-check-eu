@@ -16,6 +16,7 @@
   <a href="#supply" class="underline">Where the spending lands</a>
   <a href="#prices" class="underline">Prices</a>
   <a href="#history" class="underline">Over the years</a>
+  <a href="#regions" class="underline">Regions</a>
   <a href="#young" class="underline">Young people and graduates</a>
   <a href="#assumptions" class="underline">Assumptions used</a>
   <a href="#downloads" class="underline">Downloads and sources</a>
@@ -355,6 +356,15 @@
     </table>
   </div>
   <p class="mt-2 text-xs text-stone-500">Every year: Eurostat labour force survey (from 2009), minimum wages, tax and benefit model, the OECD's replacement rates and social protection spending (from 2015), GDP and the deficit notified under the excessive deficit procedure. The euro area is today's 21 states in every year. Supply chains and prices are worked out for the latest year only. Every year of every state: the history CSV below.</p>
+</section>{% endif %}
+
+{% if top_regions %}<section id="regions" class="mt-10">
+  <h2 class="text-lg font-semibold">Where places would be needed</h2>
+  <p class="mt-2 max-w-3xl text-sm text-stone-700">Long-term unemployment is the one group published by region. The ten regions where it is highest, as a share of the active population; every region on <a class="underline" href="{% url 'jg:regions' run.run_id %}">the map</a>.</p>
+  <ol class="mt-3 max-w-3xl space-y-1 text-sm">
+    {% for r in top_regions %}<li class="flex justify-between gap-4 border-b border-stone-100 pb-1"><span>{{ r.name }} <span class="text-stone-500">({{ r.state }})</span></span><span class="tabular-nums">{{ r.ltu_rate|pct:1 }} &middot; {{ r.ltu_persons|num }} people</span></li>{% endfor %}
+  </ol>
+  <p class="mt-3"><a class="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-stone-100" href="{% url 'jg:regions' run.run_id %}">Map of every region &rarr;</a></p>
 </section>{% endif %}
 
 <section id="young" class="mt-10">

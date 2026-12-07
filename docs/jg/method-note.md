@@ -106,7 +106,11 @@ At 60% of the median everywhere: EU household prices up about 0.05%; the largest
 
 Every stored run also applies its settings to each year from 2009 to the run's year, each year with its own survey, wage floor, tax and benefit figures, GDP and deficit: the programme as an automatic stabiliser. Places are counted from 2009; costs from 2015, the first year of the tax and benefit figures, and are left blank before. In the middle preset, EU places rise from 14.5 million in 2009 to 20.9 million in 2014 and fall to 10.7 million in 2025; the EU net cost falls from 1.43% of GDP in 2015 to 0.84% in 2025. Each past year is costed as if the programme had existed that year; the table does not model how it would have changed the years after. Supply chains and prices are for the latest year only.
 
-## 8. Evidence from Europe
+## 8. Regions
+
+Eurostat publishes only one of the six groups by region: people unemployed 12 months or more (`lfst_r_lfu2ltu`, NUTS 2024). The regional page maps their share of the active population in every NUTS 2 region, with the number of people and their share of the state's total. Every preset offers this whole group a place, so the map shows where places for the long-term unemployed would be needed, not where all places would be. Small regions are often flagged as of low reliability or suppressed; a suppressed region falls back to its latest figure within four years, and where many are suppressed the regions add up to less than the national figure (Germany about 83%).
+
+## 9. Evidence from Europe
 
 `engine/jg/evidence.yaml` sets the modeller's figures beside six schemes and three EU precedents, each with sources and a status (confirmed or unconfirmed): France's Territoires zéro chômeur de longue durée, Austria's Marienthal guarantee, Germany's section 16i and Berlin's Solidarisches Grundeinkommen, Wallonia's TerritoiR'ES, Hungary's public works (what a Job Guarantee is not), SURE, the Commission's 2024 study and the ESF+ call on long-term unemployment. Nothing in the file enters a calculation. The French scientific committee's net cost per full-time job (EUR 11,300 to 13,700) and Marienthal's (about EUR 2,800 a year) are the figures to set beside this modeller's net cost per place.
 

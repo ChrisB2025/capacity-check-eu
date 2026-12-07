@@ -100,6 +100,16 @@ One full-time job in the programme for a year. A part-time worker who wants more
 
 *Source.* [Eurostat, Average number of usual weekly hours of work (lfsa_ewhun2)](https://ec.europa.eu/eurostat/databrowser/view/lfsa_ewhun2/default/table): full-time and part-time hours, all industries.
 
+### Region (NUTS 2)
+
+The EU's standard regions of 800,000 to 3 million people, such as Campania in Italy or Andalucía in Spain. Small states (Cyprus, Estonia, Latvia, Luxembourg, Malta) are one region each.
+
+*Why it matters.* A Job Guarantee would be run locally; the national figure hides regions where long-term unemployment is several times the average.
+
+*Limit.* Only the long-term unemployed are published by region, and small regions often carry Eurostat's low reliability flag or no figure.
+
+*Source.* [Eurostat, Long-term unemployment by NUTS 2 regions (lfst_r_lfu2ltu)](https://ec.europa.eu/eurostat/databrowser/view/lfst_r_lfu2ltu/default/table): NUTS 2024, ages 15 to 74.
+
 ### People per open job
 
 People in labour market slack for each job vacancy firms report.
