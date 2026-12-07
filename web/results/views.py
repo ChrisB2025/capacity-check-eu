@@ -14,6 +14,7 @@ from django.contrib.auth import login
 from django.http import Http404, HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET
 
 from engine import concordance, sensitivity, shock, text
@@ -49,6 +50,13 @@ def sso_handoff(request):
             status=403,
         )
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    # Labs may send a member to one tool here (?next=/jg/): a path on this
+    # site only, never another host.
+    nxt = request.GET.get("next", "")
+    if nxt.startswith("/") and url_has_allowed_host_and_scheme(
+        nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(nxt)
     return redirect("overview")
 
 

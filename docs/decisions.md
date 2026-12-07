@@ -289,3 +289,13 @@ Each entry is a judgement call **for Chris to confirm**.
 **Result, for reading only (2025, 60% of the median everywhere).** EU household prices up about 0.05%; the largest is Estonia, about 0.35%, where a place pays a third more than the minimum wage and a fifth of employees are low paid. Cost pass-through estimates, not an inflation forecast.
 
 **Live preview** shows each state's pay bill rise (the formula), not the trace.
+
+## 7 December 2026: Job Guarantee modeller, stage 7 (method note, opening to signed-in users)
+
+Each entry is a judgement call **for Chris to confirm**.
+
+**Method note** in `docs/jg/method-note.md`, linked from every page's footer: what is counted, the formulas, the headline figures for reading only, and what is open for review. The glossary gains "Provisional" and "Excessive deficit procedure".
+
+**Opened to signed-in users** (`JG_ACCESS=login`) as the brief asked ("visible only to signed-in users until reviewed"): every run is still marked provisional, since no assumption has a named reviewer yet. Signed-in means the site's own login and members arriving from the Modern Money Lab Europe Labs page. Nothing is public.
+
+**Labs card** on modernmoneylab.eu: the Job Guarantee modeller is listed as a second entry under Capacity Check Europe, through the same signed hand-off.

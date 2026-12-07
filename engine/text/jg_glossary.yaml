@@ -148,6 +148,23 @@ terms:
       detail: section 9.1 and Table 9, the low and high uptake scenarios
       url: https://mmtuk.pages.dev/Research/Job_Guarantee/20260222-A_counter-inflationary_job_guarantee_for_the_UK-v1.pdf
 
+  - slug: provisional
+    term: Provisional
+    group: The idea
+    definition: >-
+      A run whose figures rest on something not yet reviewed: an assumption
+      without a named reviewer's sign-off, an uptake rate or wage share the
+      reader set, or the list of what the places buy.
+    why: >-
+      Every figure can be traced, but not every choice behind it has been
+      checked by someone outside the project. The page says which.
+    caveat: >-
+      A sign-off lapses as soon as the assumption's value or wording changes.
+    source:
+      name: Capacity Check Europe, Job Guarantee modeller method note
+      detail: section Reproducibility
+      url: https://github.com/ChrisB2025/capacity-check-eu/blob/main/docs/jg/method-note.md
+
   - slug: place
     term: Place
     group: Who could take a place
@@ -339,6 +356,24 @@ terms:
       name: Protocol (No 12) on the excessive deficit procedure
       detail: Article 1
       url: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:12016E/PRO/12
+
+  - slug: excessive-deficit-procedure
+    term: Excessive deficit procedure
+    group: The fiscal rules
+    definition: >-
+      The Council's procedure for a state whose deficit is above 3% of GDP
+      (or whose debt above 60% is not falling fast enough): it sets a path
+      and deadlines to correct it.
+    why: >-
+      A state under the procedure has the least room to add spending under
+      the rules, so the page shows which states are under it and since when.
+    caveat: >-
+      Fines are for euro states only; for every state the Council can
+      suspend some EU funding. The list is kept by hand and dated.
+    source:
+      name: European Commission, Excessive deficit procedures, overview
+      detail: the corrective arm of the Stability and Growth Pact
+      url: https://economy-finance.ec.europa.eu/economic-and-fiscal-governance/stability-and-growth-pact/corrective-arm-excessive-deficit-procedure/excessive-deficit-procedures-overview_en
 
   - slug: net-expenditure
     term: Net expenditure
