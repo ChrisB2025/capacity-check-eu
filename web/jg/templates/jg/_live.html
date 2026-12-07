@@ -27,6 +27,7 @@
         <th class="px-3 py-2 text-right">Net, % of GDP</th>
         <th class="px-3 py-2 text-right">Net, &euro;bn</th>
         <th class="px-3 py-2 text-right">Balance with net cost {% jg_term "reference-values" "" %}</th>
+        <th class="px-3 py-2 text-right">Pay bill rise {% jg_term "price-effect" "" %}</th>
         <th class="px-3 py-2">Data quality</th>
       </tr>
     </thead>
@@ -41,6 +42,7 @@
         <td class="px-3 py-1.5 text-right tabular-nums font-medium">{{ c.net_pct_gdp|pct:2 }}</td>
         <td class="px-3 py-1.5 text-right tabular-nums">{{ c.net_meur|bn1 }}</td>
         <td class="px-3 py-1.5 text-right tabular-nums{% if r.fiscal.deficit_with_jg_pct_gdp > 0.03 %} text-amber-800{% endif %}">{{ r.fiscal.deficit_with_jg_pct_gdp|balance }}</td>
+        <td class="px-3 py-1.5 text-right tabular-nums">{{ r.price.pay_bill_rise|pct:2 }}</td>
         <td class="px-3 py-1.5"><span class="dq dq-{{ r.data_quality }}" title="{{ r.data_quality_flags }}">{{ r.data_quality }}</span></td>
       </tr>
     {% endwith %}{% endfor %}

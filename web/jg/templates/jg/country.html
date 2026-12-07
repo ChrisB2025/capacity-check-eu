@@ -84,6 +84,14 @@
   <p class="mt-1 text-sm text-stone-700">Net pay in a place: &euro;{{ fiscal.net_pay_annual|num }} a year, {{ fiscal.net_pay_to_poverty_line|pct }} of the poverty line for a single adult (&euro;{{ fiscal.poverty_line|num }}, survey {{ fiscal.poverty_line_year|floatformat:0 }}).{% if fiscal.net_pay_to_poverty_line < 1 %} The wage alone would leave a single adult below the line.{% endif %}</p>
 </section>
 {% endif %}
+{% if price %}
+<section id="prices" class="mt-8 max-w-3xl">
+  <h2 class="text-lg font-semibold">Prices {% jg_term "price-effect" "" %}</h2>
+  {% if price.affected_share %}<p class="mt-1 text-sm text-stone-700">A place pays &euro;{{ price.jg_wage_annual|num }} a year against a floor of &euro;{{ price.floor_annual|num }} ({{ price.floor_basis }}). About {{ price.affected_share|pct:1 }} of employees would see their pay rise, lifting the pay bill by {{ price.pay_bill_rise|pct:2 }}{% if price.basket_change is not None %}; traced through supply chains, household prices rise {{ price.basket_change|pct:2 }}, {{ price.basket_change_own|pct:2 }} of it from {{ c.name }}'s own floor{% endif %}.{% if price.price_notes %} Note: {{ price.price_notes }}.{% endif %}</p>
+  {% else %}<p class="mt-1 text-sm text-stone-700">No wage in {{ c.name }} has to rise: a place pays &euro;{{ price.jg_wage_annual|num }} a year, no more than the floor in force (&euro;{{ price.floor_annual|num }}, {{ price.floor_basis }}).{% if price.basket_change %} Household prices still move {{ price.basket_change|pct:2 }} through inputs from states where a place pays more.{% endif %}</p>{% endif %}
+  <p class="mt-1 text-xs text-stone-500">Cost pass-through estimate, not an inflation forecast.</p>
+</section>
+{% endif %}
 {% if schemes %}
 <section class="mt-8 max-w-3xl">
   <h2 class="text-lg font-semibold">Schemes in {{ c.name }}</h2>

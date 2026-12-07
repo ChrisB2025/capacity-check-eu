@@ -307,6 +307,29 @@ def poverty_line(force=False):
     )
 
 
+def low_wage_share(force=False):
+    """Low-wage earners (under two thirds of the national median gross hourly
+    earnings) as a share of employees, Structure of Earnings Survey."""
+    return _load(
+        "earn_ses_pub1s",
+        force,
+        filters={"sex": "T", "sizeclas": "GE10"},
+        first=2014,
+        note="sex T, firms with 10 or more employees",
+    )
+
+
+def low_wage_by_activity(force=False):
+    """Low-wage earners as a share of employees, by NACE section."""
+    return _load(
+        "earn_ses_pub1n",
+        force,
+        filters={"sizeclas": "GE10"},
+        first=2014,
+        note="firms with 10 or more employees, by NACE section",
+    )
+
+
 def loaders(force: bool) -> dict[str, Callable[[], object]]:
     return {
         "jg_lfsi_sla_a": lambda: slack(force),
@@ -328,6 +351,8 @@ def loaders(force: bool) -> dict[str, Callable[[], object]]:
         "jg_gov_10dd_edpt1": lambda: deficit_debt(force),
         "jg_nama_10_gdp": lambda: national_accounts(force),
         "jg_ilc_li01": lambda: poverty_line(force),
+        "jg_earn_ses_pub1s": lambda: low_wage_share(force),
+        "jg_earn_ses_pub1n": lambda: low_wage_by_activity(force),
         "jg_oecd_nrr": lambda: _oecd_nrr(force),
         "jg_ameco": lambda: _ameco(force),
     }

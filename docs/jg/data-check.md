@@ -30,6 +30,8 @@ Low reliability counts the member states whose value Eurostat flags `u`. The mod
 | `gov_10dd_edpt1` | Government debt | 2025 | 27 | none | 0 |
 | `ameco` | NAWRU (AMECO) | 2028 | 27 | none | 0 |
 | `ilc_li01` | Poverty line, single adult | 2025 | 27 | none | 0 |
+| `earn_ses_pub1s` | Low-wage earners, share of employees | 2022 | 27 | none | 0 |
+| `earn_ses_pub1n` | Low-wage earners, accommodation and food | 2022 | 27 | none | 0 |
 
 ## Sums against Eurostat's aggregates, 2025
 

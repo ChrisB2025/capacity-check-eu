@@ -92,6 +92,8 @@ CHECKS = [
         "Poverty line, single adult",
         {"statinfo": "MED_EI", "hhcomp": "A1", "unit": "EUR"},
     ),
+    ("earn_ses_pub1s", "Low-wage earners, share of employees", {}),
+    ("earn_ses_pub1n", "Low-wage earners, accommodation and food", {"nace_r2": "I"}),
 ]
 
 

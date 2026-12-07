@@ -18,7 +18,15 @@ from pathlib import Path
 import pandas as pd
 
 from engine import __version__
-from engine.jg import assumptions, costing, fiscal, participants, supply_chain, wages
+from engine.jg import (
+    assumptions,
+    costing,
+    fiscal,
+    participants,
+    prices_jg,
+    supply_chain,
+    wages,
+)
 from engine.jg import data as jgdata
 from engine.jg.params import JGParams, from_dict
 from engine.sources._common import PROCESSED_DIR, utc_now
@@ -45,6 +53,8 @@ DATASETS = [
     "gov_10dd_edpt1",
     "ameco",
     "ilc_li01",
+    "earn_ses_pub1s",
+    "earn_ses_pub1n",
 ]
 TABLES = (
     "participants",
@@ -54,6 +64,7 @@ TABLES = (
     "wages",
     "costs",
     "fiscal",
+    "prices",
     "supply",
     "supply_demand",
     "supply_industries",
@@ -89,8 +100,8 @@ def run_id_for(params: JGParams, srcs: list[dict] | None = None) -> str:
 
 def run(params: JGParams, supply: bool = True) -> Result:
     """All tables for ``params``. ``supply=False`` leaves out the supply-chain
-    tables (the live preview): the run id and every other table are the
-    same."""
+    tables and the price trace (the live preview): the run id and every
+    other table are the same."""
     groups = participants.groups_table(params)
     part = participants.participants_table(params, groups)
     who = participants.who_table(params, groups)
@@ -99,6 +110,7 @@ def run(params: JGParams, supply: bool = True) -> Result:
     costs = costing.costs_table(params, groups, wage)
     rules = fiscal.fiscal_table(params, part, costs)
     chain = supply_chain.supply_tables(params, costs) if supply else {}
+    price = prices_jg.prices_table(params, wage, trace=supply)
     used = participants.used_assumptions(params)
     assumption_table = assumptions.table(used)
 
@@ -133,6 +145,7 @@ def run(params: JGParams, supply: bool = True) -> Result:
         "wages": wage,
         "costs": costs,
         "fiscal": rules,
+        "prices": price,
         **chain,
         "assumptions": assumption_table,
     }

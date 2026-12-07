@@ -33,6 +33,7 @@ CSV_TABLES = (
     "costs",
     "wages",
     "fiscal",
+    "prices",
     "supply",
     "supply_demand",
     "supply_industries",
@@ -137,6 +138,7 @@ def run_detail(request, run_id):
     wages = {r["country"]: r for r in _rows(run, "wages")}
     rules = {r["country"]: r for r in _rows(run, "fiscal")}
     supply = {r["country"]: r for r in _rows(run, "supply")}
+    price = {r["country"]: r for r in _rows(run, "prices")}
     part = [
         {
             **r,
@@ -144,6 +146,7 @@ def run_detail(request, run_id):
             "wage": wages.get(r["country"]),
             "fiscal": rules.get(r["country"]),
             "supply": supply.get(r["country"]),
+            "price": price.get(r["country"]),
         }
         for r in _rows(run, "participants")
     ]
@@ -191,6 +194,7 @@ def run_detail(request, run_id):
             "group_labels": GROUP_LABELS,
             "has_fiscal": bool(rules),
             "has_supply": bool(supply),
+            "has_prices": bool(price),
             "rules_meta": fiscal.rules(),
         },
     )
@@ -239,6 +243,7 @@ def country(request, run_id, country):
             "rules_meta": fiscal.rules(),
             "schemes": evidence.for_country(country),
             "supply": _row(run, "supply", country),
+            "price": _row(run, "prices", country),
             "supply_demand": [
                 r.data
                 for r in JGRow.objects.filter(
@@ -343,12 +348,14 @@ def _live_context(params: JGParams) -> dict:
     costs = {r["country"]: r for r in out["costs"]}
     wages = {r["country"]: r for r in out["wages"]}
     rules = {r["country"]: r for r in out["fiscal"]}
+    price = {r["country"]: r for r in out["prices"]}
     rows = [
         {
             **r,
             "cost": costs.get(r["country"]),
             "wage": wages.get(r["country"]),
             "fiscal": rules.get(r["country"]),
+            "price": price.get(r["country"]),
         }
         for r in out["participants"]
     ]
