@@ -162,21 +162,44 @@ def direct_demand(
     eu: tuple[str, ...] = EU27,
 ) -> DirectDemand:
     amount = shock_pct / 100.0 * gdp
+    spends = [(ln.code, ln.share, amount * ln.share) for ln in composition.lines]
+    y, rows = spend_vector(model, country, spends, import_basis, eu)
+    return DirectDemand(country, amount, y, pd.DataFrame(rows))
+
+
+def spend_vector(
+    model: Model,
+    country: str,
+    spends: list[tuple[str, float, float]],
+    import_basis: str | dict[str, str] = "P51G",
+    eu: tuple[str, ...] = EU27,
+) -> tuple[np.ndarray, list[dict]]:
+    """Final demand over (economy, industry) for purchases by ``country``.
+
+    ``spends`` is (product code, share, million euros) per line; each line is
+    split between producing economies by ``origin_shares``. ``import_basis``
+    is one final demand category for every line, or a category per code.
+    Also used by the Job Guarantee modeller for its purchases.
+    """
     y = np.zeros(len(model.economies) * len(model.industries))
     rows = []
-    for ln in composition.lines:
-        spend = amount * ln.share
-        shares, basis = origin_shares(model, country, ln.code, import_basis)
+    for code, share, spend in spends:
+        basis_cat = (
+            import_basis.get(code, "P51G")
+            if isinstance(import_basis, dict)
+            else import_basis
+        )
+        shares, basis = origin_shares(model, country, code, basis_cat)
         for k, econ in enumerate(model.economies):
-            y[model.position(econ, ln.code)] += spend * shares[k]
+            y[model.position(econ, code)] += spend * shares[k]
         home = shares[model.economies.index(country)]
         rest_eu = sum(
             shares[k] for k, e in enumerate(model.economies) if e in eu and e != country
         )
         rows.append(
             {
-                "code": ln.code,
-                "share": ln.share,
+                "code": code,
+                "share": share,
                 "meur": spend,
                 "home": home,
                 "rest_eu": rest_eu,
@@ -184,4 +207,4 @@ def direct_demand(
                 "origin_basis": basis,
             }
         )
-    return DirectDemand(country, amount, y, pd.DataFrame(rows))
+    return y, rows

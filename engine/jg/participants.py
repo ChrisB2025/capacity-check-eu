@@ -51,6 +51,7 @@ def used_assumptions(params: JGParams) -> list[assumptions.Assumption]:
     keys += ["median_wage", "tax_and_contributions", "benefit_savings"]
     keys += ["indirect_tax", "spending_propensity", f"nonwage_{params.nonwage}"]
     keys += ["net_expenditure", "poverty_line"]
+    keys += ["supply_chain"]
     return [assumptions.get(k) for k in keys]
 
 

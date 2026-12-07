@@ -230,6 +230,18 @@ Eurostat's at-risk-of-poverty threshold: 60% of the median equivalised disposabl
 
 *Source.* [Eurostat, At-risk-of-poverty thresholds (ilc_li01)](https://ec.europa.eu/eurostat/databrowser/view/ilc_li01/default/table): single person, 60% of median equivalised income.
 
+## Where the spending lands
+
+### Where the spending lands
+
+The output industries must produce, at home and abroad, for what the places buy and what participants spend, worked out with the capacity check's input-output model, and the jobs that output takes.
+
+*Why it matters.* A Job Guarantee is mostly wages, but its purchases and the extra spending still meet industries that may be short of workers. This is where it could add to pressure on prices.
+
+*Limit.* The list of purchases is a proposal. Many service industries have no shortage survey, so their jobs are unrated.
+
+*Source.* [Eurostat, FIGARO inter-country input-output tables](https://ec.europa.eu/eurostat/web/esa-supply-use-input-tables/database): the capacity check's model, edition and reference year as in its runs.
+
 ## What the figures do not claim
 
 - It counts the people who could take a place from the labour force survey. It does not know how many would, which is why it shows three presets and the source of every rate.

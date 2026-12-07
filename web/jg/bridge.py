@@ -57,7 +57,7 @@ def store(res: pipeline.Result, seconds: float | None = None) -> JGRun:
                     run=run,
                     table=name,
                     position=i,
-                    country=str(rec.get("country") or "")[:12],
+                    country=str(rec.get("country") or rec.get("economy") or "")[:12],
                     data=rec,
                 )
             )
@@ -68,7 +68,7 @@ def store(res: pipeline.Result, seconds: float | None = None) -> JGRun:
 def preview(params: JGParams) -> dict:
     """Run the engine and return its tables as rows without saving or storing
     anything: the live preview. ``execute`` keeps a run."""
-    res = pipeline.run(params)
+    res = pipeline.run(params, supply=False)
     out = {
         name: _rows(res.tables[name])
         for name in ("participants", "costs", "wages", "fiscal")

@@ -624,3 +624,68 @@ def test_rules_and_evidence_pages_render(client, settings, users):
     assert "own currency" in page
     assert client.get("/jg/evidence/").status_code == 200
     assert client.get(f"/jg/run/{run.run_id}/csv/fiscal.csv").status_code == 200
+
+
+# Supply chain (stage 5) ------------------------------------------------------
+
+
+def test_purchases_add_up_and_use_known_codes():
+    from engine import concordance
+    from engine.jg import supply_chain
+
+    doc = supply_chain.purchases()
+    codes = set(concordance.load()["figaro_code"])
+    for ln in doc["lines"]:
+        assert ln["code"] in codes, ln
+        assert ln["basis"] in ("P51G", "P3_S13"), ln
+    assert not supply_chain.confirmed() or doc["confirmed_by"]
+
+
+@needs_data
+def test_supply_demand_is_purchases_plus_spending():
+    res = testset.run_case("mid")
+    s = res.tables["supply"].set_index("country")
+    c = res.tables["costs"].set_index("country")
+    d = res.tables["supply_demand"].groupby("country")["meur"].sum()
+    staff = (
+        1 - __import__("engine.jg.supply_chain", fromlist=["x"]).purchases()["staff"]
+    )
+    for geo in s.index:
+        assert s.at[geo, "demand_meur"] == pytest.approx(d[geo], rel=1e-9)
+        assert s.at[geo, "household_meur"] == pytest.approx(
+            c.at[geo, "extra_spending_meur"]
+        )
+        assert s.at[geo, "purchases_meur"] == pytest.approx(
+            c.at[geo, "nonwage_meur"] * staff
+        )
+    shares = s[
+        ["required_home_share", "required_rest_eu_share", "required_non_eu_share"]
+    ]
+    assert (shares.sum(axis=1) - 1).abs().max() < 1e-9
+    assert "the list of what the places buy not yet reviewed" in (
+        res.manifest["provisional_reasons"]
+    )
+
+
+@needs_data
+def test_preview_leaves_out_supply_but_keeps_the_run_id():
+    from engine.jg import pipeline
+
+    p = JGParams(uptake="low")
+    quick, full = pipeline.run(p, supply=False), pipeline.run(p)
+    assert quick.run_id == full.run_id
+    assert "supply" not in quick.tables and "supply" in full.tables
+    pd.testing.assert_frame_equal(quick.tables["costs"], full.tables["costs"])
+
+
+@needs_data
+@pytest.mark.django_db
+def test_supply_sections_render(client, settings, users):
+    from web.jg import bridge
+
+    settings.JG_ACCESS = "login"
+    client.force_login(users["member"])
+    run = bridge.execute(JGParams(uptake="mid"))
+    assert 'id="supply"' in client.get(f"/jg/run/{run.run_id}/").content.decode()
+    page = client.get(f"/jg/run/{run.run_id}/country/DE/").content.decode()
+    assert "Where the spending lands" in page and "Participants' spending" in page

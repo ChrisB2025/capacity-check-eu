@@ -304,6 +304,7 @@ def costs_table(
                 "benefits_saved_meur": saved / MILLION,
                 "indirect_tax_back_meur": indirect / MILLION,
                 "net_meur": net / MILLION,
+                "extra_spending_meur": gain * propensity / MILLION,
                 "gross_per_place": gross / places if places else None,
                 "net_per_place": net / places if places else None,
                 "cost_notes": "; ".join(notes),
@@ -331,6 +332,7 @@ SUM_COLS = (
     "benefits_saved_meur",
     "indirect_tax_back_meur",
     "net_meur",
+    "extra_spending_meur",
 )
 
 

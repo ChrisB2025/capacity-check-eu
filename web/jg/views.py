@@ -33,6 +33,10 @@ CSV_TABLES = (
     "costs",
     "wages",
     "fiscal",
+    "supply",
+    "supply_demand",
+    "supply_industries",
+    "supply_lines",
     "who",
     "youth",
     "assumptions",
@@ -132,12 +136,14 @@ def run_detail(request, run_id):
     costs = {r["country"]: r for r in _rows(run, "costs")}
     wages = {r["country"]: r for r in _rows(run, "wages")}
     rules = {r["country"]: r for r in _rows(run, "fiscal")}
+    supply = {r["country"]: r for r in _rows(run, "supply")}
     part = [
         {
             **r,
             "cost": costs.get(r["country"]),
             "wage": wages.get(r["country"]),
             "fiscal": rules.get(r["country"]),
+            "supply": supply.get(r["country"]),
         }
         for r in _rows(run, "participants")
     ]
@@ -184,9 +190,25 @@ def run_detail(request, run_id):
             "csv_tables": CSV_TABLES,
             "group_labels": GROUP_LABELS,
             "has_fiscal": bool(rules),
+            "has_supply": bool(supply),
             "rules_meta": fiscal.rules(),
         },
     )
+
+
+SHORTAGE = ("elevated", "high")
+
+
+def _shortage_lines(run: JGRun, country: str) -> list[dict]:
+    """The state's industries where firms report labour shortage above the
+    median, largest first: where participants could move on to."""
+    rows = [
+        r.data
+        for r in JGRow.objects.filter(run=run, table="supply_lines", country=country)
+        if r.data.get("slack_class") in SHORTAGE
+    ]
+    rows.sort(key=lambda d: -(d.get("persons_employment") or 0))
+    return rows[:10]
 
 
 @jg_required
@@ -216,6 +238,20 @@ def country(request, run_id, country):
             "fiscal": _row(run, "fiscal", country),
             "rules_meta": fiscal.rules(),
             "schemes": evidence.for_country(country),
+            "supply": _row(run, "supply", country),
+            "supply_demand": [
+                r.data
+                for r in JGRow.objects.filter(
+                    run=run, table="supply_demand", country=country
+                )
+            ],
+            "supply_industries": [
+                r.data
+                for r in JGRow.objects.filter(
+                    run=run, table="supply_industries", country=country
+                )
+            ],
+            "shortage_lines": _shortage_lines(run, country),
             "evidence_meta": evidence.meta(),
             "benefit_groups": (
                 [

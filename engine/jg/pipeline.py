@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 
 from engine import __version__
-from engine.jg import assumptions, costing, fiscal, participants, wages
+from engine.jg import assumptions, costing, fiscal, participants, supply_chain, wages
 from engine.jg import data as jgdata
 from engine.jg.params import JGParams, from_dict
 from engine.sources._common import PROCESSED_DIR, utc_now
@@ -54,6 +54,10 @@ TABLES = (
     "wages",
     "costs",
     "fiscal",
+    "supply",
+    "supply_demand",
+    "supply_industries",
+    "supply_lines",
     "assumptions",
 )
 
@@ -69,7 +73,10 @@ class Result:
 def sources() -> list[dict]:
     """Every file a run reads, with its checksum. Cheap: no table is loaded."""
     return (
-        jgdata.sources(DATASETS) + jgdata.static_sources() + assumptions.source_files()
+        jgdata.sources(DATASETS)
+        + jgdata.static_sources()
+        + assumptions.source_files()
+        + supply_chain.sources()
     )
 
 
@@ -80,7 +87,10 @@ def run_id_for(params: JGParams, srcs: list[dict] | None = None) -> str:
     return hashlib.sha256(blob.encode()).hexdigest()[:12]
 
 
-def run(params: JGParams) -> Result:
+def run(params: JGParams, supply: bool = True) -> Result:
+    """All tables for ``params``. ``supply=False`` leaves out the supply-chain
+    tables (the live preview): the run id and every other table are the
+    same."""
     groups = participants.groups_table(params)
     part = participants.participants_table(params, groups)
     who = participants.who_table(params, groups)
@@ -88,6 +98,7 @@ def run(params: JGParams) -> Result:
     wage = wages.wages_table(params)
     costs = costing.costs_table(params, groups, wage)
     rules = fiscal.fiscal_table(params, part, costs)
+    chain = supply_chain.supply_tables(params, costs) if supply else {}
     used = participants.used_assumptions(params)
     assumption_table = assumptions.table(used)
 
@@ -101,6 +112,8 @@ def run(params: JGParams) -> Result:
         reasons.append("custom uptake rates")
     if params.wage == "median_share":
         reasons.append("a chosen share of the median wage")
+    if supply and not supply_chain.confirmed():
+        reasons.append("the list of what the places buy not yet reviewed")
     manifest = {
         "run_id": run_id,
         "tool": "jg",
@@ -120,6 +133,7 @@ def run(params: JGParams) -> Result:
         "wages": wage,
         "costs": costs,
         "fiscal": rules,
+        **chain,
         "assumptions": assumption_table,
     }
     return Result(run_id, params, manifest, tables)
