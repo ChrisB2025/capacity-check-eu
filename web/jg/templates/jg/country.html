@@ -37,6 +37,34 @@
   <p class="mt-2 text-sm text-stone-700">Data quality: <span class="dq dq-{{ c.data_quality }}">{{ c.data_quality }}</span>{% if c.data_quality_flags %} ({{ c.data_quality_flags }}){% endif %}. {% jg_term "low-reliability" "How it is graded" %}</p>
 </section>
 
+
+{% if cost and cost.gross_meur != None %}
+<section class="mt-8 max-w-3xl">
+  <h2 class="text-lg font-semibold">What it costs, a year</h2>
+  <p class="mt-1 text-sm text-stone-700">Wage {% jg_term "jg-wage" "" %}: &euro;{{ wage.wage_monthly|num }} a month, &euro;{{ wage.wage_annual|num }} a year ({{ wage.wage_basis }}{% if wage.wage_to_median %}, {{ wage.wage_to_median|pct }} of the median full-time wage{% endif %}).</p>
+  <table class="mt-3 w-full text-sm">
+    <tbody class="divide-y divide-stone-100">
+      <tr><td class="py-1">Wages</td><td class="py-1 text-right tabular-nums">&euro;{{ cost.wage_bill_meur|num }}m</td></tr>
+      <tr><td class="py-1">Employer contributions ({{ cost.employer_rate|pct:1 }} of the wage)</td><td class="py-1 text-right tabular-nums">&euro;{{ cost.employer_contributions_meur|num }}m</td></tr>
+      <tr><td class="py-1">Non-wage costs ({{ cost.nonwage_share|pct }} of the wages)</td><td class="py-1 text-right tabular-nums">&euro;{{ cost.nonwage_meur|num }}m</td></tr>
+      <tr class="font-semibold"><td class="py-1">Gross cost {% jg_term "gross-cost" "" %}</td><td class="py-1 text-right tabular-nums">&euro;{{ cost.gross_meur|num }}m, {{ cost.gross_pct_gdp|pct:2 }} of GDP</td></tr>
+      <tr><td class="py-1 pl-4">less employer contributions, back to social security</td><td class="py-1 text-right tabular-nums">&minus;&euro;{{ cost.employer_contributions_back_meur|num }}m</td></tr>
+      <tr><td class="py-1 pl-4">less income tax and contributions, net of in-work benefits ({{ cost.net_tax_rate|pct:1 }} of the wage)</td><td class="py-1 text-right tabular-nums">&minus;&euro;{{ cost.income_tax_back_meur|num }}m</td></tr>
+      <tr><td class="py-1 pl-4">less unemployment benefits no longer paid {% jg_term "net-replacement-rate" "" %}</td><td class="py-1 text-right tabular-nums">&minus;&euro;{{ cost.benefits_saved_meur|num }}m</td></tr>
+      <tr><td class="py-1 pl-4">less taxes on the extra spending ({{ cost.indirect_tax_rate|pct:1 }} of {{ cost.spending_propensity|pct }} spent)</td><td class="py-1 text-right tabular-nums">&minus;&euro;{{ cost.indirect_tax_back_meur|num }}m</td></tr>
+      <tr class="font-semibold"><td class="py-1">Net cost to government {% jg_term "net-cost" "" %}</td><td class="py-1 text-right tabular-nums">&euro;{{ cost.net_meur|num }}m, {{ cost.net_pct_gdp|pct:2 }} of GDP</td></tr>
+      <tr><td class="py-1 text-stone-600">Per place: gross, net</td><td class="py-1 text-right tabular-nums text-stone-600">&euro;{{ cost.gross_per_place|num }}, &euro;{{ cost.net_per_place|num }}</td></tr>
+      <tr><td class="py-1 text-stone-600">Spending on unemployment now {% jg_term "unemployment-spending" "" %}</td><td class="py-1 text-right tabular-nums text-stone-600">&euro;{{ cost.une_spending_meur|num }}m ({{ cost.une_spending_year|floatformat:0 }}), {{ cost.une_spending_pct_gdp|pct:2 }} of GDP</td></tr>
+    </tbody>
+  </table>
+  <h3 class="mt-5 text-sm font-semibold">Benefits a participant stops receiving</h3>
+  <table class="mt-1 text-sm">
+    <thead class="text-left text-xs text-stone-600"><tr><th class="pr-6">Group</th><th class="pr-6 text-right">Share receiving one</th><th class="text-right">Net benefit a year, if received</th></tr></thead>
+    <tbody>{% for label, cov, ben in benefit_groups %}<tr><td class="py-0.5 pr-6">{{ label }}</td><td class="py-0.5 pr-6 text-right tabular-nums">{{ cov|pct }}</td><td class="py-0.5 text-right tabular-nums">&euro;{{ ben|num }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="mt-2 text-xs text-stone-500">Previous net pay at two thirds of the average wage: &euro;{{ cost.prev_net_pay|num }} a year. The long-term unemployed are costed at {{ cost.ltu_months|num }} months out of work on average.{% if cost.cost_notes %} Notes: {{ cost.cost_notes }}.{% endif %}</p>
+</section>
+{% endif %}
 {% if who %}
 <section class="mt-8 max-w-3xl">
   <h2 class="text-lg font-semibold">Who would take part</h2>

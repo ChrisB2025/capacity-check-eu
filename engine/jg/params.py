@@ -25,6 +25,14 @@ GROUP_LABELS = {
 }
 UPTAKES = ("low", "mid", "high", "custom")
 UPTAKE_LABELS = {"low": "Low", "mid": "Middle", "high": "High", "custom": "Custom"}
+WAGES = ("minimum", "median60", "median_share")
+WAGE_LABELS = {
+    "minimum": "National minimum wage",
+    "median60": "60% of the median wage",
+    "median_share": "Chosen share of the median wage",
+}
+NONWAGE = ("low", "mid", "high")
+NONWAGE_LABELS = {"low": "Low", "mid": "Middle", "high": "High"}
 
 
 @dataclass(frozen=True)
@@ -37,6 +45,10 @@ class JGParams:
     # Custom uptake: (group, rate) pairs replacing the middle preset's rates.
     rates: tuple[tuple[str, float], ...] = ()
     countries: tuple[str, ...] = EU27
+    # The wage a place pays (engine/jg/wages.py) and the non-wage costs.
+    wage: str = "minimum"
+    wage_share: float = 0.6  # used only by the "median_share" option
+    nonwage: str = "mid"
 
     def __post_init__(self):
         if self.uptake not in UPTAKES:
@@ -50,6 +62,14 @@ class JGParams:
                 raise ValueError(f"rate for {g} must be between 0 and 1")
         if self.rates and self.uptake != "custom":
             raise ValueError("rates are only for the custom uptake")
+        if self.wage not in WAGES:
+            raise ValueError(f"wage must be one of {WAGES}")
+        if not 0.3 <= self.wage_share <= 1.0:
+            raise ValueError("wage_share must be between 0.3 and 1")
+        if self.wage != "median_share" and self.wage_share != 0.6:
+            raise ValueError("wage_share is only for the median_share option")
+        if self.nonwage not in NONWAGE:
+            raise ValueError(f"nonwage must be one of {NONWAGE}")
         unknown = set(self.countries) - set(EU27)
         if unknown:
             raise ValueError(f"not EU member states: {sorted(unknown)}")
@@ -69,4 +89,6 @@ def from_dict(d: dict) -> JGParams:
     d = dict(d)
     d["countries"] = tuple(d["countries"])
     d["rates"] = tuple((g, float(r)) for g, r in d.get("rates", ()))
+    if "wage_share" in d:
+        d["wage_share"] = float(d["wage_share"])
     return JGParams(**d)

@@ -209,3 +209,21 @@ Asked for by Chris: a tool that costs a Job Guarantee state by state, as a concr
 **Assumptions and review.** `engine/jg/assumptions.yaml` with a source for each; reviews in `engine/jg/signoffs.yaml`, written by `python -m engine jg signoff`. A review covers the exact label, value, unit and wording, and lapses if any changes. Every run is provisional until each assumption it uses has a current review. No reviewer is named yet: an open item for Chris (the MMTUK paper's authors are the obvious first ask).
 
 **Fixed test set.** `python -m engine jg testset` writes `tests/fixtures/expected_jg/`; `tests/test_jg.py` reruns the five cases. The run id is not compared there, because recording a review changes it without changing a figure.
+
+## 7 December 2026: Job Guarantee modeller, stage 2 (wage, gross and net cost)
+
+Each entry is a judgement call **for Chris to confirm**. All are assumptions in `engine/jg/assumptions.yaml`, none yet reviewed.
+
+**The wage.** Default: the national statutory minimum wage, twelve times Eurostat's monthly figure (which Eurostat already adjusts where 14 payments are made: checked against its metadata, `earn_minw_esms`). Austria, Denmark, Finland, Italy and Sweden have no statutory minimum; there the place pays 60% of the median full-time wage, the reference value in Directive (EU) 2022/2041, Art. 5(4). Collective agreements there often set higher floors. Other options: 60% of the median everywhere, or a chosen share. The median is the 2022 Structure of Earnings Survey (firms of 10 or more), uprated by wages and salaries per person in work, times usual full-time hours times 52.
+
+**Employer contributions and tax at the place's wage.** From Eurostat's tax and benefit model (`earn_nt_net`, single person without children), interpolated between 50%, 67%, 80%, 100%, 125% and 167% of the average wage, and the 50% case below that (most minimum wages are below it). This picks up low-pay cuts to employer contributions (France: 3.7% at the minimum wage). Employer contributions go to social security funds inside general government, so they count as coming straight back.
+
+**Benefits no longer paid.** First tried: ESSPROS unemployment spending per unemployed person receiving a benefit. Rejected: it gave EUR 45,000 to 71,000 a recipient in Germany, Italy and the Netherlands, because the function includes far more than benefits to people the labour force survey counts as unemployed. Used instead: the OECD tax-benefit model's net replacement rate (`DSD_TAXBEN_NRR`, all 27 states, Denmark and the Netherlands to 2024), single person, previous pay two thirds of the average wage, with social assistance, without housing benefit, at the group's months out of work (the long-term unemployed at their own mix of 12 to 17, 18 to 23, 24 to 47 and 48 months or more), times the share of the group receiving a benefit (`lfsa_ugadra`; where Eurostat withholds it, 100% minus the share not receiving one). OECD data are CC BY 4.0, which settles the redistribution question in the plan's open items. Part-timers and people outside the labour force save nothing: likely an understatement. ESSPROS spending is shown beside the cost, for comparison only.
+
+**Taxes on extra spending.** Participants' gain (net pay minus any benefit lost), times 90% spent (a judgement), times taxes on products over household consumption (an upper-end rate). First round only.
+
+**Non-wage costs.** Low 8% of the wage bill (the MMTUK paper's capital allowance), middle 15%, high 25% (judgements).
+
+**Not netted.** Health savings, the value of the work, later rounds of spending, and the MMTUK paper's method check: reproducing its UK figures needs the authors' workbook (open item).
+
+**Result, for reading only (2025, minimum wage, middle non-wage costs).** EU27 net cost to general government: 0.29% of GDP at low uptake, 0.84% middle, 1.39% high; gross 0.56%, 1.50%, 2.44%. EU spending on the unemployment function is 1.07% of GDP.

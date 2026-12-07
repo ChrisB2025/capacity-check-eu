@@ -28,6 +28,8 @@ CASES: dict[str, dict] = {
         "uptake": "custom",
         "rates": (("une_12plus", 0.8), ("uemp_pt", 0.25), ("nseek_avl", 0.3)),
     },
+    "median60_nonwage_high": {"uptake": "mid", "wage": "median60", "nonwage": "high"},
+    "median_share_low": {"uptake": "low", "wage": "median_share", "wage_share": 0.5},
 }
 
 PARTICIPANT_COLS = [
@@ -39,14 +41,26 @@ PARTICIPANT_COLS = [
     "vacancies",
     "data_quality",
 ]
+COST_COLS = [
+    "country",
+    "wage_annual",
+    "gross_meur",
+    "benefits_saved_meur",
+    "net_meur",
+    "gross_pct_gdp",
+    "net_pct_gdp",
+]
 
 
 def run_case(name: str) -> pipeline.Result:
     return pipeline.run(JGParams(**CASES[name]))
 
 
-def outputs(res: pipeline.Result) -> pd.DataFrame:
-    return res.tables["participants"][PARTICIPANT_COLS].copy()
+def outputs(res: pipeline.Result) -> dict[str, pd.DataFrame]:
+    return {
+        "participants": res.tables["participants"][PARTICIPANT_COLS].copy(),
+        "costs": res.tables["costs"][COST_COLS].copy(),
+    }
 
 
 def generate() -> list[str]:
@@ -54,12 +68,13 @@ def generate() -> list[str]:
     written = []
     for name in CASES:
         res = run_case(name)
-        outputs(res).to_csv(
-            FIXTURE_DIR / f"{name}_participants.csv",
-            index=False,
-            lineterminator="\n",
-            float_format="%.12g",
-        )
+        for table, df in outputs(res).items():
+            df.to_csv(
+                FIXTURE_DIR / f"{name}_{table}.csv",
+                index=False,
+                lineterminator="\n",
+                float_format="%.12g",
+            )
         (FIXTURE_DIR / f"{name}_manifest.json").write_text(
             json.dumps(
                 {

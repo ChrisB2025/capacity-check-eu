@@ -46,6 +46,10 @@ AGGREGATES = ("EU27_2020", "EA21")
 def used_assumptions(params: JGParams) -> list[assumptions.Assumption]:
     keys = ["uptake_low", "uptake_mid", "uptake_high", "underemployed_fte"]
     keys += ["aggregates", "vacancies"]
+    if params.wage == "minimum":
+        keys += ["wage_minimum", "wage_no_minimum"]
+    keys += ["median_wage", "tax_and_contributions", "benefit_savings"]
+    keys += ["indirect_tax", "spending_propensity", f"nonwage_{params.nonwage}"]
     return [assumptions.get(k) for k in keys]
 
 

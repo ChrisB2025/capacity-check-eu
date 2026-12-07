@@ -12,7 +12,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from engine.jg import assumptions, data, participants, testset
+from engine.jg import assumptions, costing, data, participants, testset
 from engine.jg import text as jg_text
 from engine.jg.params import GROUPS, JGParams
 from engine.sources._common import PROCESSED_DIR
@@ -109,6 +109,63 @@ def test_params_refuse_bad_values():
         JGParams(uptake="custom", rates=(("uemp_pt", 1.5),))
 
 
+def _net_lookup(points: list[tuple[str, float, float, float]]) -> dict:
+    """Synthetic earn_nt_net cases: (case, gross, net, total labour cost)."""
+    rows = []
+    for case, grs, net, total in points:
+        for est, v in (("GRS", grs), ("NET", net), ("TOTAL", total)):
+            rows.append(("AT", "EUR", est, case, 2025, v, ""))
+    keys = ["geo", "currency", "estruct", "ecase", "year"]
+    return {"net": data.Lookup(_frame(keys, rows), keys)}
+
+
+def test_tax_rates_interpolate_between_cases():
+    lk = _net_lookup(
+        [
+            ("P1_NCH_AW50", 20_000, 16_000, 22_000),
+            ("P1_NCH_AW67", 30_000, 21_000, 36_000),
+        ]
+    )
+    mid = costing.tax_rates(lk, "AT", 2025, 25_000)
+    # Halfway: employer 10% -> 20%, net tax 20% -> 30%.
+    assert mid["employer_rate"] == pytest.approx(0.15)
+    assert mid["net_tax_rate"] == pytest.approx(0.25)
+    low = costing.tax_rates(lk, "AT", 2025, 15_000)
+    assert low["employer_rate"] == pytest.approx(0.10)
+    assert low["net_tax_rate"] == pytest.approx(0.20)
+
+
+def test_benefit_receipt_falls_back_to_not_receiving_share():
+    cov = _frame(
+        ["geo", "regis_es", "duration", "year"],
+        [
+            ("PL", "UNE_NBEN", "M_GE12", 2025, 97.5, ""),
+            ("PL", "UNE_BEN", "M6-11", 2025, 14.0, ""),
+            ("PL", "UNE_BEN", "M_LT12", 2025, 16.0, ""),
+        ],
+    )
+    nrr = _frame(["geo", "month", "year"],
+                 [("PL", m, 2025, 20.0, "") for m in range(1, 61)])  # fmt: skip
+    empty = _frame(["geo"], [])
+    lk = {
+        "cov": data.Lookup(cov, ["geo", "regis_es", "duration", "year"]),
+        "nrr": data.Lookup(nrr, ["geo", "month", "year"]),
+        "net": data.Lookup(
+            _frame(["geo", "currency", "estruct", "ecase", "year"],
+                   [("PL", "EUR", "NET", "P1_NCH_AW67", 2025, 10_000.0, "")]),
+            ["geo", "currency", "estruct", "ecase", "year"],
+        ),  # fmt: skip
+        "dur": data.Lookup(empty.assign(age="", duration="", year=0),
+                           ["geo", "age", "duration", "year"]),  # fmt: skip
+        "spr": data.Lookup(empty.assign(spfunc="", unit="", year=0),
+                           ["geo", "spfunc", "unit", "year"]),  # fmt: skip
+    }
+    b = costing.benefit_inputs(lk, "PL", 2025)
+    assert b["coverage"]["une_12plus"] == pytest.approx(0.025)
+    assert b["coverage"]["une_6_11"] == pytest.approx(0.14)
+    assert b["benefit"]["une_12plus"] == pytest.approx(2_000)
+
+
 # Sign-off --------------------------------------------------------------
 
 
@@ -200,18 +257,49 @@ def test_jg_text_avoids_currency_user_wording():
 @needs_data
 @pytest.mark.parametrize("name", list(testset.CASES))
 def test_jg_case_reproduces(name):
-    f = testset.FIXTURE_DIR / f"{name}_participants.csv"
-    if not f.exists():
+    manifest = testset.FIXTURE_DIR / f"{name}_manifest.json"
+    if not manifest.exists():
         pytest.skip("fixtures not present")
-    expected = json.loads(
-        (testset.FIXTURE_DIR / f"{name}_manifest.json").read_text(encoding="utf-8")
-    )
+    expected = json.loads(manifest.read_text(encoding="utf-8"))
     res = testset.run_case(name)
     assert res.manifest["params"] == expected["params"]
     assert res.manifest["rates"] == expected["rates"]
-    want = pd.read_csv(f)
-    got = testset.outputs(res).reset_index(drop=True)
-    pd.testing.assert_frame_equal(got, want, check_dtype=False, rtol=1e-9, atol=1e-9)
+    for table, got in testset.outputs(res).items():
+        want = pd.read_csv(testset.FIXTURE_DIR / f"{name}_{table}.csv")
+        pd.testing.assert_frame_equal(
+            got.reset_index(drop=True),
+            want,
+            check_dtype=False,
+            rtol=1e-9,
+            atol=1e-9,
+        )
+
+
+@needs_data
+@pytest.mark.parametrize("name", ["mid", "median60_nonwage_high"])
+def test_net_cost_is_gross_minus_the_listed_items(name):
+    c = testset.run_case(name).tables["costs"].dropna(subset=["net_meur"])
+    back = sum(c[f"{k}_meur"] for k in costing.COST_ITEMS)
+    assert ((c["gross_meur"] - back - c["net_meur"]).abs() < 1e-6).all()
+    assert (c["net_meur"] < c["gross_meur"]).all()
+    assert (c["net_meur"] > 0).all()
+    gross = c["wage_bill_meur"] + c["employer_contributions_meur"] + c["nonwage_meur"]
+    assert ((gross - c["gross_meur"]).abs() < 1e-6).all()
+
+
+@needs_data
+def test_wage_options():
+    w = testset.run_case("mid").tables["wages"].set_index("country")
+    # France pays the statutory minimum, twelve times the monthly rate.
+    assert w.at["FR", "wage_basis"] == "statutory minimum wage"
+    assert w.at["FR", "wage_annual"] == pytest.approx(
+        w.at["FR", "minimum_monthly"] * 12
+    )
+    for geo in ("AT", "DK", "FI", "IT", "SE"):
+        assert "no statutory minimum" in w.at[geo, "wage_basis"]
+        assert w.at[geo, "wage_to_median"] == pytest.approx(0.6)
+    m = testset.run_case("median_share_low").tables["wages"].set_index("country")
+    assert (m["wage_to_median"].dropna() - 0.5).abs().max() < 1e-9
 
 
 @needs_data

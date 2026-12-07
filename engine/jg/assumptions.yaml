@@ -127,3 +127,194 @@ assumptions:
       url: https://ec.europa.eu/eurostat/databrowser/view/jvs_q_nace2/default/table
       detail: JOBVAC, industries B to S, quarterly
     set_by: Engine default, 7 Dec 2026
+
+  - key: wage_minimum
+    group: The wage
+    label: Wage at the national minimum
+    kind: method
+    unit: euros a year for a full-time place
+    value: twelve times the monthly statutory minimum wage, mean of the year's two half-yearly values
+    description: >-
+      The "minimum wage" option pays the national statutory minimum wage for
+      a full-time week. Eurostat publishes it as a monthly amount in euros,
+      already adjusted where a 13th or 14th month is paid (Greece, Spain,
+      Portugal), so twelve times the monthly figure is the year's pay. For
+      states outside the euro, the euro figure moves with the exchange rate.
+      The MMTUK paper also pays the minimum wage, so that the programme sets
+      a floor without bidding workers away from other employers.
+    source:
+      name: Eurostat, Minimum wages (earn_mw_cur) and its metadata
+      url: https://ec.europa.eu/eurostat/cache/metadata/en/earn_minw_esms.htm
+      detail: monthly minimum wages, half-yearly, euros
+    set_by: Engine default, 7 Dec 2026
+
+  - key: wage_no_minimum
+    group: The wage
+    label: Wage where there is no statutory minimum
+    kind: number
+    unit: share of the median full-time wage
+    value: 0.6
+    description: >-
+      Austria, Denmark, Finland, Italy and Sweden set pay floors by
+      collective agreement, not by law. Under the "minimum wage" option the
+      place pays 60% of each state's median full-time wage there: the
+      reference value the Adequate Minimum Wages Directive names for judging
+      whether a minimum wage is adequate. Collective agreements in these
+      states often set higher floors, so this may understate the wage a
+      place would have to pay.
+    source:
+      name: Directive (EU) 2022/2041 on adequate minimum wages in the European Union
+      url: https://eur-lex.europa.eu/eli/dir/2022/2041/oj
+      detail: Article 5(4), indicative reference values of 60% of the gross median wage and 50% of the gross average wage
+    set_by: Engine default, 7 Dec 2026
+
+  - key: median_wage
+    group: The wage
+    label: Median full-time wage
+    kind: method
+    unit: euros a year
+    value: median gross hourly earnings in 2022, times the growth of wages and salaries per person in work since 2022, times usual full-time weekly hours, times 52
+    description: >-
+      The Structure of Earnings Survey gives median hourly earnings for firms
+      of ten or more employees every four years; the latest is 2022. It is
+      brought to the run's year with the growth of wages and salaries (national
+      accounts) per person in work (labour force survey), and made annual with
+      each state's usual full-time hours. Small firms usually pay less, so
+      this median is somewhat higher than the median of all employees.
+    source:
+      name: Eurostat, Structure of Earnings Survey (earn_ses_pub2s), national accounts (nama_10_gdp), employment (lfsa_egan2), hours (lfsa_ewhun2)
+      url: https://ec.europa.eu/eurostat/databrowser/view/earn_ses_pub2s/default/table
+      detail: median hourly earnings, firms of 10 or more employees, euros, 2022
+    set_by: Engine default, 7 Dec 2026
+
+  - key: tax_and_contributions
+    group: What comes back
+    label: Tax and contributions at the place's wage
+    kind: method
+    unit: shares of the gross wage
+    value: Eurostat tax and benefit model, single person without children, interpolated between the cases nearest the wage
+    description: >-
+      Two shares of the gross wage. Employer social contributions: total
+      labour cost minus the gross wage. These go to social security funds,
+      which are part of general government, so they come straight back.
+      Employee tax and contributions net of in-work and family benefits:
+      gross wage minus net take-home pay. Eurostat models both for a single
+      person without children at 50%, 67%, 80%, 100%, 125% and 167% of the
+      average wage; the tool interpolates at the place's wage, and uses the
+      50% case where the wage is lower. Many states cut employer
+      contributions on low pay (France's general reduction, for example), and
+      these figures include that. Couples and parents pay different rates.
+    source:
+      name: Eurostat, Annual net earnings (earn_nt_net)
+      url: https://ec.europa.eu/eurostat/databrowser/view/earn_nt_net/default/table
+      detail: gross, net and total labour cost, single person without children, euros
+    set_by: Engine default, 7 Dec 2026
+
+  - key: benefit_savings
+    group: What comes back
+    label: Unemployment benefits no longer paid
+    kind: method
+    unit: euros a year per unemployed participant
+    value: share of the group receiving a benefit, times the OECD net replacement rate at the group's length of unemployment, times net pay at two thirds of the average wage
+    description: >-
+      An unemployed participant stops receiving their benefit. The OECD's
+      tax-benefit model gives net income while unemployed as a share of net
+      pay in the previous job, by month of unemployment, for a single person
+      without children who earned two thirds of the average wage, including
+      social assistance and excluding housing benefit (which often continues
+      at low pay). The long-term unemployed are costed at their own mix of
+      durations (12 to 17, 18 to 23, 24 to 47 and 48 months or more), the 6 to
+      11 months group at nine months. Only the share of each group the labour
+      force survey finds receiving a benefit or assistance counts; where
+      Eurostat withholds that share for too few respondents, it is 100% minus
+      the share not receiving one. Part-time workers and people outside the
+      labour force save nothing here, although some receive minimum income,
+      so the saving may be understated.
+    source:
+      name: OECD, Benefits in unemployment, share of previous income (DSD_TAXBEN_NRR); Eurostat, unemployed by receipt of benefits (lfsa_ugadra)
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_TAXBEN_NRR%40DF_NRR&df[ag]=OECD.ELS.JAI
+      detail: net household income during unemployment, single person without children, previous earnings 67% of the average wage, months 1 to 60
+    set_by: Engine default, 7 Dec 2026
+
+  - key: indirect_tax
+    group: What comes back
+    label: Taxes on the extra spending
+    kind: method
+    unit: share of extra household spending
+    value: taxes on products, less subsidies, divided by household final consumption
+    description: >-
+      Participants gain the difference between their net pay and any benefit
+      they lose. The share they spend (next assumption) pays taxes on
+      products, mainly VAT and excise duties, at the economy-wide rate. That
+      rate divides all taxes on products by household spending, and some of
+      those taxes fall on business investment and government purchases, so it
+      is at the upper end.
+    source:
+      name: Eurostat, GDP and main components (nama_10_gdp)
+      url: https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table
+      detail: D21X31 taxes less subsidies on products; P31_S14 household final consumption
+    set_by: Engine default, 7 Dec 2026
+
+  - key: spending_propensity
+    group: What comes back
+    label: Share of the gain that is spent
+    kind: number
+    unit: share of the gain in net income
+    value: 0.9
+    description: >-
+      People moving from unemployment or part-time work into a full-time
+      place have low incomes and spend most of any rise. Nine tenths is a
+      judgement for review. Only the tax on this first round of spending is
+      counted; later rounds are not.
+    source:
+      name: Judgement for review, recorded in the decisions log
+      url: https://github.com/ChrisB2025/capacity-check-eu/blob/main/docs/decisions.md
+      detail: entry of 7 December 2026, stage 2
+    set_by: Engine default, 7 Dec 2026
+
+  - key: nonwage_low
+    group: Running the places
+    label: Non-wage costs, low
+    kind: number
+    unit: share of the wage bill
+    value: 0.08
+    description: >-
+      Materials, equipment, premises, supervision and administration, as a
+      share of participants' gross wages. The low setting takes the MMTUK
+      paper's capital allowance.
+    source:
+      name: MMTUK, A counter-inflationary Job Guarantee for the United Kingdom (February 2026)
+      url: https://mmtuk.pages.dev/Research/Job_Guarantee/20260222-A_counter-inflationary_job_guarantee_for_the_UK-v1.pdf
+      detail: Table 10, capital and materials at 8% of the wage bill
+    set_by: Engine default, 7 Dec 2026
+
+  - key: nonwage_mid
+    group: Running the places
+    label: Non-wage costs, middle
+    kind: number
+    unit: share of the wage bill
+    value: 0.15
+    description: >-
+      Between the low and high settings. Supervision is the cost most
+      programmes underestimate: the French pilot's employers report it as
+      the hardest part of the model to fund.
+    source:
+      name: Judgement for review, recorded in the decisions log
+      url: https://github.com/ChrisB2025/capacity-check-eu/blob/main/docs/decisions.md
+      detail: entry of 7 December 2026, stage 2
+    set_by: Engine default, 7 Dec 2026
+
+  - key: nonwage_high
+    group: Running the places
+    label: Non-wage costs, high
+    kind: number
+    unit: share of the wage bill
+    value: 0.25
+    description: >-
+      A quarter of the wage bill, for places needing more equipment,
+      training or supervision, such as environmental work or care.
+    source:
+      name: Judgement for review, recorded in the decisions log
+      url: https://github.com/ChrisB2025/capacity-check-eu/blob/main/docs/decisions.md
+      detail: entry of 7 December 2026, stage 2
+    set_by: Engine default, 7 Dec 2026
