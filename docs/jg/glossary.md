@@ -216,7 +216,7 @@ Activated by the Council at a state's request from 2025: higher defence spending
 
 *Why it matters.* It shows the rules can make room for a spending priority, beside a Job Guarantee that would need room of a similar size.
 
-*Source.* [Council of the EU, national escape clause for defence spending](https://www.consilium.europa.eu/en/press/press-releases/): Council recommendations of 2025.
+*Source.* [Regulation (EU) 2024/1263, Article 26, and the Council's recommendations activating it](https://eur-lex.europa.eu/eli/reg/2024/1263/oj): 19 states by November 2026, from 8 July 2025.
 
 ## Pay and poverty
 
