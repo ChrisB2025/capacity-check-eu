@@ -1,0 +1,33 @@
+{% load fmt jg_explain %}<section id="review" class="mt-8 max-w-3xl rounded border {% if review.status == 'reviewed' %}border-emerald-300 bg-emerald-50{% else %}border-stone-200 bg-white{% endif %} p-4">
+  <h2 class="text-lg font-semibold">{% jg_term "reviewed-figure" "Reviewed figure" %}</h2>
+  <p class="mt-1 text-sm text-stone-700">Reference settings: {{ review.reference }}. {% if not is_reference %}This run's settings differ, so the figures above are not the reference figure.{% endif %}</p>
+  <p class="mt-2 text-sm">{{ review.ref_places|hundreds }} places at &euro;{{ review.ref_wage_annual|num }} a year; gross cost &euro;{{ review.ref_gross_meur|bn1 }}bn, net cost to government &euro;{{ review.ref_net_meur|bn1 }}bn ({{ review.ref_net_pct_gdp|pct:2 }} of GDP).</p>
+  {% if review.status == "reviewed" %}
+  <p class="mt-2 text-sm font-medium text-emerald-800">Reviewed by {{ review.reviewed_by }} on {{ review.reviewed_on }}.{% if review.review_note %} Note: {{ review.review_note }}{% endif %}</p>
+  {% elif review.status == "changed since review" %}
+  <p class="mt-2 text-sm font-medium text-amber-800">Changed since review: {{ review.reviewed_by }} reviewed it on {{ review.reviewed_on }} (net cost then &euro;{{ review.reviewed_net_meur|bn1 }}bn), and a checked value has changed since, with new data or a changed assumption. It needs reviewing again.</p>
+  {% else %}
+  <p class="mt-2 text-sm font-medium text-stone-800">Not yet reviewed. A reviewer who knows {{ c.name }}'s labour market, tax and benefit rules checks each value below against national sources.</p>
+  {% endif %}
+  <details class="mt-3 text-sm"{% if review.status != "reviewed" %} open{% endif %}>
+    <summary class="cursor-pointer font-medium">What a reviewer checks</summary>
+    <div class="mt-2 overflow-x-auto rounded border border-stone-200 bg-white">
+      <table class="min-w-full text-sm">
+        <thead class="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
+          <tr><th class="px-3 py-2">Value</th><th class="px-3 py-2 text-right">Figure</th><th class="px-3 py-2 text-right">Year</th><th class="px-3 py-2">Source</th></tr>
+        </thead>
+        <tbody class="divide-y divide-stone-100">
+        {% for i in checklist %}
+          <tr>
+            <td class="px-3 py-1.5">{{ i.label }}</td>
+            <td class="px-3 py-1.5 text-right tabular-nums">{% if i.value is None %}n/a{% elif i.unit == "share" %}{{ i.value|pct:1 }}{% elif i.unit == "share of GDP" %}{{ i.value|pct:2 }}{% elif i.unit == "euros" %}&euro;{{ i.value|num }}{% elif i.unit == "million euros" %}&euro;{{ i.value|num }}m{% else %}{{ i.value|num }}{% endif %}</td>
+            <td class="px-3 py-1.5 text-right tabular-nums">{{ i.year }}</td>
+            <td class="px-3 py-1.5 text-xs text-stone-600">{{ i.source }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-2 text-xs text-stone-500">A review is recorded with <code>python -m engine jg review-state {{ review.country }} --by "Name, organisation" --on YYYY-MM-DD</code> and lapses when any of these values changes.</p>
+  </details>
+</section>

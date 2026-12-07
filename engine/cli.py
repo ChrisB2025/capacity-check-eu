@@ -8,7 +8,7 @@
 ``results``        run the full matrix and write docs/results/
 ``glossary``       write the threshold reference, docs/glossary.md, docs/data-ladder.md
 ``run``            run the model; refuses compositions not yet confirmed
-``jg``             the Job Guarantee modeller: run, signoff, assumptions,
+``jg``             the Job Guarantee modeller: run, signoff, review-state, assumptions,
                    datacheck, testset, glossary (``fetch --group jg`` gets
                    its data)
 """
@@ -125,6 +125,16 @@ def build_parser() -> argparse.ArgumentParser:
     jg_sign.add_argument("--note", default="", help="Optional note.")
     jg_sub.add_parser(
         "assumptions", help="List the assumptions and their review status."
+    )
+    jg_rev = jg_sub.add_parser(
+        "review-state", help="Record a review of a member state's reference figure."
+    )
+    jg_rev.add_argument("state", help="Member state code, e.g. FR or EL.")
+    jg_rev.add_argument("--by", required=True, help="Reviewer, with organisation.")
+    jg_rev.add_argument("--on", required=True, help="Date of review, YYYY-MM-DD.")
+    jg_rev.add_argument("--note", default="", help="Optional note.")
+    jg_sub.add_parser(
+        "state-reviews", help="List each state's reference figure and review status."
     )
     jg_sub.add_parser("datacheck", help="Write docs/jg/data-check.md.")
     jg_sub.add_parser("testset", help="Regenerate the Job Guarantee fixtures.")
@@ -256,6 +266,28 @@ def cmd_jg(args: argparse.Namespace) -> int:
             print(f"Not signed: {exc}", file=sys.stderr)
             return EXIT_BAD_ARGS
         print(json.dumps(entry, indent=1))
+        return 0
+    if args.jg_command == "review-state":
+        from engine.jg import state_review
+
+        try:
+            entry = state_review.review_state(
+                args.state.upper(), args.by, args.on, args.note
+            )
+        except ValueError as exc:
+            print(f"Not recorded: {exc}", file=sys.stderr)
+            return EXIT_BAD_ARGS
+        print(json.dumps(entry, indent=1))
+        return 0
+    if args.jg_command == "state-reviews":
+        from engine.jg import state_review
+        from engine.sources._common import EU27
+
+        for r in state_review.reviews_table(EU27).to_dict("records"):
+            who = (
+                f" ({r['reviewed_by']}, {r['reviewed_on']})" if r["reviewed_by"] else ""
+            )
+            print(f"{r['country']}  {r['status']}{who}")
         return 0
     if args.jg_command == "assumptions":
         for a in assumptions.load().values():

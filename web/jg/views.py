@@ -12,7 +12,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from engine.jg import assumptions, evidence, fiscal, participants
+from engine.jg import assumptions, evidence, fiscal, participants, state_review
 from engine.jg import data as jgdata
 from engine.jg import text as jg_text
 from engine.jg.params import (
@@ -40,6 +40,8 @@ CSV_TABLES = (
     "prices",
     "history",
     "regions",
+    "reviews",
+    "review_checklist",
     "supply",
     "supply_demand",
     "supply_industries",
@@ -235,8 +237,10 @@ def run_detail(request, run_id):
         }
         for r in _rows(run, "participants")
     ]
+    revs = {r["country"]: r for r in _rows(run, "reviews")}
     for r in part:
         r["net_pct_gdp"] = (r["cost"] or {}).get("net_pct_gdp")
+        r["review"] = revs.get(r["country"])
     states = [r for r in part if r["country"] not in AGGREGATES]
     aggs = {r["country"]: r for r in part if r["country"] in AGGREGATES}
     order = request.GET.get("sort", "places_share_elf")
@@ -282,6 +286,8 @@ def run_detail(request, run_id):
             "has_prices": bool(price),
             "history": _history(run, states),
             "top_regions": _by_rate(_region_rows(run))[:10],
+            "has_reviews": bool(revs),
+            "n_reviewed": sum(r["status"] == "reviewed" for r in revs.values()),
             "rules_meta": fiscal.rules(),
         },
     )
@@ -336,6 +342,14 @@ def country(request, run_id, country):
                 for r in JGRow.objects.filter(run=run, table="history", country=country)
             ],
             "regions": _by_rate(_region_rows(run, country)),
+            "review": _row(run, "reviews", country),
+            "checklist": [
+                r.data
+                for r in JGRow.objects.filter(
+                    run=run, table="review_checklist", country=country
+                )
+            ],
+            "is_reference": run.params == state_review.REFERENCE.as_dict(),
             "supply_demand": [
                 r.data
                 for r in JGRow.objects.filter(
@@ -560,5 +574,22 @@ def regions_page(request, run_id):
                 key=lambda r: r["name"],
             ),
             "no_figure": sorted((n, c) for c, n in m["names"].items() if c not in by),
+        },
+    )
+
+
+@jg_required
+def reviews_page(request):
+    """Each state's reference figure and whether it has been reviewed."""
+    run = bridge.execute(state_review.REFERENCE)
+    rows = _rows(run, "reviews")
+    return render(
+        request,
+        "jg/reviews.html",
+        {
+            "run": run,
+            "rows": rows,
+            "n_reviewed": sum(r["status"] == "reviewed" for r in rows),
+            "reference": rows[0]["reference"] if rows else "",
         },
     )

@@ -1,0 +1,36 @@
+{% extends "jg/base.html" %}{% load fmt jg_explain %}
+{% block title %}State reviews | Job Guarantee modeller{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold tracking-tight">State reviews</h1>
+<div class="mt-2 max-w-3xl space-y-2 text-sm text-stone-700">
+  <p>Each member state has one {% jg_term "reviewed-figure" "reference figure" %}: {{ reference }}. It becomes a reviewed figure once a named person who knows the state's labour market, tax and benefit rules has checked its inputs against national sources. A review lapses as soon as any checked value changes.</p>
+  <p>{{ n_reviewed }} of {{ rows|length }} states reviewed so far. State reviews cover each state's inputs; the method is covered by the <a class="underline" href="{% url 'jg:assumptions' %}">assumption sign-offs</a>, and every run stays provisional until those are complete.</p>
+  <p>To review a state, open it below and work through "What a reviewer checks". Send corrections or a confirmation to the project; it is recorded with the reviewer's name and the date.</p>
+</div>
+<div class="mt-4 overflow-x-auto rounded border border-stone-200 bg-white">
+  <table class="min-w-full text-sm">
+    <thead class="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
+      <tr>
+        <th class="px-3 py-2">Member state</th>
+        <th class="px-3 py-2 text-right">Places</th>
+        <th class="px-3 py-2 text-right">Net cost</th>
+        <th class="px-3 py-2 text-right">% of GDP</th>
+        <th class="px-3 py-2">Status</th>
+        <th class="px-3 py-2">Reviewed by</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-stone-100">
+    {% for r in rows %}
+      <tr>
+        <td class="px-3 py-1.5"><a class="underline" href="{% url 'jg:country' run.run_id r.country %}#review">{{ r.name }}</a></td>
+        <td class="px-3 py-1.5 text-right tabular-nums">{{ r.ref_places|hundreds }}</td>
+        <td class="px-3 py-1.5 text-right tabular-nums">&euro;{{ r.ref_net_meur|bn1 }}bn</td>
+        <td class="px-3 py-1.5 text-right tabular-nums">{{ r.ref_net_pct_gdp|pct:2 }}</td>
+        <td class="px-3 py-1.5">{% if r.status == "reviewed" %}<span class="font-medium text-emerald-700">reviewed</span>{% elif r.status == "changed since review" %}<span class="font-medium text-amber-700">changed since review</span>{% else %}<span class="text-stone-500">not yet reviewed</span>{% endif %}</td>
+        <td class="px-3 py-1.5 text-stone-700">{% if r.reviewed_by %}{{ r.reviewed_by }}, {{ r.reviewed_on }}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

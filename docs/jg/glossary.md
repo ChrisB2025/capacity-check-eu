@@ -26,6 +26,16 @@ A run whose figures rest on something not yet reviewed: an assumption without a 
 
 *Source.* [Capacity Check Europe, Job Guarantee modeller method note](https://github.com/ChrisB2025/capacity-check-eu/blob/main/docs/jg/method-note.md): section Reproducibility.
 
+### Reviewed figure
+
+A member state's figure at the reference settings (middle uptake, the national minimum wage, middle non-wage costs, the latest year) whose inputs a named reviewer who knows that state has checked against national sources: the people in each group, the wage, tax and benefit rates, spending on unemployment, the deficit and the result.
+
+*Why it matters.* Eurostat's harmonised figures can miss national rules, such as reduced employer contributions at the minimum wage or benefits outside the unemployment insurance system. A reviewer who knows the state catches them.
+
+*Limit.* The review lapses as soon as any checked value changes, with new data or a changed assumption. It covers the state's inputs, not the method: the assumptions have their own sign-offs.
+
+*Source.* [Capacity Check Europe, Job Guarantee modeller method note](https://github.com/ChrisB2025/capacity-check-eu/blob/main/docs/jg/method-note.md): section Reproducibility.
+
 ## Who could take a place
 
 ### Labour market slack

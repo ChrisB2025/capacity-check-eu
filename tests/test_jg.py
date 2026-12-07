@@ -890,3 +890,63 @@ def test_regions_page_renders(client, settings, users):
     page = client.get(f"/jg/run/{run.run_id}/country/IT/").content.decode()
     assert 'id="regions"' in page and "Sicilia" in page
     assert client.get(f"/jg/run/{run.run_id}/csv/regions.csv").status_code == 200
+
+
+@pytest.fixture
+def reviews_file(tmp_path, monkeypatch):
+    from engine.jg import state_review
+
+    f = tmp_path / "state_reviews.yaml"
+    f.write_text("# test\nreviews: []\n", encoding="utf-8")
+    monkeypatch.setattr(state_review, "REVIEWS_YAML", f)
+    state_review.clear_cache()
+    yield f
+    state_review.clear_cache()
+
+
+@needs_data
+def test_state_review_counts_until_a_checked_value_changes(reviews_file):
+    from engine.jg import state_review as sr
+
+    tables = sr.reference_tables()
+    assert sr.status(tables, "FR")["status"] == "not yet reviewed"
+    entry = sr.review_state("FR", "A Reviewer, Somewhere", "2026-12-10")
+    assert entry["figures"]["net_meur"] > 0
+    assert "A Reviewer" in reviews_file.read_text(encoding="utf-8")
+    assert sr.status(tables, "FR")["status"] == "reviewed"
+    assert sr.status(tables, "DE")["status"] == "not yet reviewed"
+    tables["costs"].loc["FR", "net_tax_rate"] += 0.01  # new data
+    st = sr.status(tables, "FR")
+    assert st["status"] == "changed since review"
+    assert st["reviewed_net_meur"] == entry["figures"]["net_meur"]
+
+
+def test_state_review_refuses_bad_input(reviews_file):
+    from engine.jg import state_review as sr
+
+    for args in (
+        ("UK", "A", "2026-12-10"),
+        ("FR", " ", "2026-12-10"),
+        ("FR", "A", "10/12"),
+    ):
+        with pytest.raises(ValueError):
+            sr.review_state(*args)
+
+
+@needs_data
+def test_review_pages_render(client, settings, users, reviews_file):
+    from engine.jg import state_review as sr
+    from web.jg import bridge
+
+    sr.review_state("EL", "A Reviewer, Somewhere", "2026-12-10")
+    settings.JG_ACCESS = "login"
+    client.force_login(users["member"])
+    page = client.get("/jg/reviews/").content.decode()
+    assert "1 of 27 states reviewed" in page and "A Reviewer" in page
+    run = bridge.execute(sr.REFERENCE)
+    page = client.get(f"/jg/run/{run.run_id}/country/EL/").content.decode()
+    assert 'id="review"' in page and "Reviewed by A Reviewer" in page
+    page = client.get(f"/jg/run/{run.run_id}/country/FR/").content.decode()
+    assert "Not yet reviewed" in page and "What a reviewer checks" in page
+    page = client.get(f"/jg/run/{run.run_id}/").content.decode()
+    assert "1 of 27 states so far" in page

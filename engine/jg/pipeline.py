@@ -26,6 +26,7 @@ from engine.jg import (
     participants,
     prices_jg,
     regions,
+    state_review,
     supply_chain,
     wages,
 )
@@ -36,7 +37,7 @@ from engine.sources._common import PROCESSED_DIR, utc_now
 JG_RUNS_DIR = PROCESSED_DIR / "jg_runs"
 # Part of the run id. Change it whenever the tables a run holds change, so a
 # stored run is never reused without them.
-METHOD = "2026-12-07 regions"
+METHOD = "2026-12-07 state reviews"
 DATASETS = [
     "lfsi_sla_a",
     "une_ltu_a",
@@ -73,6 +74,8 @@ TABLES = (
     "prices",
     "history",
     "regions",
+    "reviews",
+    "review_checklist",
     "supply",
     "supply_demand",
     "supply_industries",
@@ -96,6 +99,7 @@ def sources() -> list[dict]:
         + jgdata.static_sources()
         + assumptions.source_files()
         + supply_chain.sources()
+        + [state_review.source_file()]
     )
 
 
@@ -111,8 +115,8 @@ def run_id_for(params: JGParams, srcs: list[dict] | None = None) -> str:
 
 def run(params: JGParams, supply: bool = True) -> Result:
     """All tables for ``params``. ``supply=False`` leaves out the supply-chain
-    tables, the price trace and the history (the live preview): the run id
-    and every other table are the same."""
+    tables, the price trace, the history and the state reviews (the live
+    preview): the run id and every other table are the same."""
     groups = participants.groups_table(params)
     part = participants.participants_table(params, groups)
     who = participants.who_table(params, groups)
@@ -122,6 +126,10 @@ def run(params: JGParams, supply: bool = True) -> Result:
     rules = fiscal.fiscal_table(params, part, costs)
     chain = supply_chain.supply_tables(params, costs) if supply else {}
     past = {"history": history.history_table(params)} if supply else {}
+    if supply:
+        ref = state_review.reference_tables()
+        past["reviews"] = state_review.reviews_table(params.countries, ref)
+        past["review_checklist"] = state_review.checklist_table(params.countries, ref)
     price = prices_jg.prices_table(params, wage, trace=supply)
     used = participants.used_assumptions(params)
     assumption_table = assumptions.table(used)
