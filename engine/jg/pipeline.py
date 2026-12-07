@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 
 from engine import __version__
-from engine.jg import assumptions, costing, participants, wages
+from engine.jg import assumptions, costing, fiscal, participants, wages
 from engine.jg import data as jgdata
 from engine.jg.params import JGParams, from_dict
 from engine.sources._common import PROCESSED_DIR, utc_now
@@ -42,8 +42,20 @@ DATASETS = [
     "lfsa_ugadra",
     "spr_exp_func",
     "oecd_nrr",
+    "gov_10dd_edpt1",
+    "ameco",
+    "ilc_li01",
 ]
-TABLES = ("participants", "groups", "who", "youth", "wages", "costs", "assumptions")
+TABLES = (
+    "participants",
+    "groups",
+    "who",
+    "youth",
+    "wages",
+    "costs",
+    "fiscal",
+    "assumptions",
+)
 
 
 @dataclass
@@ -75,6 +87,7 @@ def run(params: JGParams) -> Result:
     youth = participants.youth_table(params)
     wage = wages.wages_table(params)
     costs = costing.costs_table(params, groups, wage)
+    rules = fiscal.fiscal_table(params, part, costs)
     used = participants.used_assumptions(params)
     assumption_table = assumptions.table(used)
 
@@ -106,6 +119,7 @@ def run(params: JGParams) -> Result:
         "youth": youth,
         "wages": wage,
         "costs": costs,
+        "fiscal": rules,
         "assumptions": assumption_table,
     }
     return Result(run_id, params, manifest, tables)

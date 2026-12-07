@@ -318,3 +318,45 @@ assumptions:
       url: https://github.com/ChrisB2025/capacity-check-eu/blob/main/docs/decisions.md
       detail: entry of 7 December 2026, stage 2
     set_by: Engine default, 7 Dec 2026
+
+  - key: net_expenditure
+    group: The fiscal rules
+    label: What the net expenditure rule would count
+    kind: method
+    unit: share of GDP
+    value: upper, the gross cost; lower, the gross cost less the benefits no longer paid
+    description: >-
+      The rules' operational measure is net expenditure: spending less
+      interest, discretionary revenue measures, EU-funded programmes and the
+      cyclical part of unemployment benefits (Regulation (EU) 2024/1263,
+      Article 2(2)). Tax coming back does not reduce it, so the wages and
+      running costs count in full. Benefits no longer paid reduce it only if
+      the Commission treats them as structural, not cyclical, savings: the
+      lower figure assumes it does, the upper that it does not. Employer
+      contributions paid to social security funds are counted as spending in
+      both figures; whether the Commission would net them off is an open
+      question for review.
+    source:
+      name: Regulation (EU) 2024/1263, Article 2(2)
+      url: https://eur-lex.europa.eu/eli/reg/2024/1263/oj
+      detail: definition of net expenditure; the treatment of employer contributions is a judgement for review
+    set_by: Engine default, 7 Dec 2026
+
+  - key: poverty_line
+    group: Pay and poverty
+    label: Poverty line compared with a participant's pay
+    kind: method
+    unit: euros a year
+    value: Eurostat's at-risk-of-poverty threshold for a single adult, 60% of median equivalised income, beside the participant's net pay
+    description: >-
+      Whether a full-time place lifts a single adult above the poverty line:
+      net pay (the wage less the employee's tax and contributions) against
+      the threshold for a one-person household. The survey year's threshold
+      reflects the previous year's incomes, so the comparison flatters the
+      wage slightly. A household with children or a second adult without
+      income needs more; benefits that continue in work are left out.
+    source:
+      name: Eurostat, at-risk-of-poverty thresholds (ilc_li01)
+      url: https://ec.europa.eu/eurostat/databrowser/view/ilc_li01/default/table
+      detail: one adult, 60% of median equivalised net income, euros
+    set_by: Engine default, 7 Dec 2026

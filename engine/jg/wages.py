@@ -34,56 +34,27 @@ def _lookups() -> dict[str, data.Lookup]:
     return {
         "mw": data.lookup(
             "earn_mw_cur",
-            (
-                "geo",
-                "currency",
-                "time_period",
-            ),
+            ("geo", "currency", "time_period"),
         ),
         "ses": data.lookup(
             "earn_ses_pub2s",
-            (
-                "geo",
-                "sizeclas",
-                "sex",
-                "unit",
-                "year",
-            ),
+            ("geo", "sizeclas", "sex", "unit", "year"),
         ),
         "na": data.lookup(
             "nama_10_gdp",
-            (
-                "geo",
-                "na_item",
-                "unit",
-                "year",
-            ),
+            ("geo", "na_item", "unit", "year"),
         ),
         "emp": data.lookup(
             "lfsa_egan2",
-            (
-                "geo",
-                "age",
-                "nace_r2",
-                "year",
-            ),
+            ("geo", "age", "nace_r2", "year"),
         ),
         "hours": data.lookup(
             "lfsa_ewhun2",
-            (
-                "geo",
-                "worktime",
-                "year",
-            ),
+            ("geo", "worktime", "year"),
         ),
         "ratio": data.lookup(
             "earn_mw_avgr2",
-            (
-                "geo",
-                "indic_se",
-                "nace_r2",
-                "year",
-            ),
+            ("geo", "indic_se", "nace_r2", "year"),
         ),
     }
 

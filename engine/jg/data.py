@@ -45,16 +45,26 @@ def sources(names: list[str]) -> list[dict]:
     return out
 
 
+STATIC_FILES = {
+    "member_states.yaml": "jg member states",
+    "fiscal_rules.yaml": "jg fiscal rules",
+    "evidence.yaml": "jg evidence",
+}
+
+
 def static_sources() -> list[dict]:
     """Hand-kept files a run reads, with checksums, for the manifest."""
-    p = HERE / "member_states.yaml"
-    return [
-        {
-            "file": p.name,
-            "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
-            "role": "jg member states",
-        }
-    ]
+    out = []
+    for name, role in STATIC_FILES.items():
+        p = HERE / name
+        out.append(
+            {
+                "file": p.name,
+                "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                "role": role,
+            }
+        )
+    return out
 
 
 @cache

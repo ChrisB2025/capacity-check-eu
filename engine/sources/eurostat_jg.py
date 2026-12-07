@@ -329,6 +329,7 @@ def loaders(force: bool) -> dict[str, Callable[[], object]]:
         "jg_nama_10_gdp": lambda: national_accounts(force),
         "jg_ilc_li01": lambda: poverty_line(force),
         "jg_oecd_nrr": lambda: _oecd_nrr(force),
+        "jg_ameco": lambda: _ameco(force),
     }
 
 
@@ -336,3 +337,9 @@ def _oecd_nrr(force: bool):
     from engine.sources import oecd_jg
 
     return oecd_jg.nrr(force)
+
+
+def _ameco(force: bool):
+    from engine.sources import ameco_jg
+
+    return ameco_jg.nawru(force)

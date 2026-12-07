@@ -3,6 +3,7 @@
 {% block brand %}<a href="{% url 'jg:overview' %}" class="font-semibold tracking-tight">Job Guarantee modeller <span class="font-normal text-stone-500">(working name, not yet reviewed)</span></a>{% endblock %}
 {% block nav %}<a href="{% url 'jg:overview' %}" class="hover:underline">What is this?</a>
         <a href="{% url 'jg:explore' %}" class="hover:underline">Try your own figures</a>
+        <a href="{% url 'jg:evidence' %}" class="hover:underline">Evidence</a>
         <a href="{% url 'jg:assumptions' %}" class="hover:underline">Assumptions</a>
         <a href="{% url 'jg:glossary' %}" class="hover:underline">Glossary</a>
         <a href="{% url 'overview' %}" class="hover:underline">Capacity check</a>{% endblock %}
@@ -11,4 +12,4 @@
       <ul class="list-disc space-y-1 pl-5">
         {% for s in JG_NOT_CLAIMED %}<li>{{ s }}</li>{% endfor %}
       </ul>
-      <p class="mt-4">Data: Eurostat (labour force survey, job vacancies, minimum wages, earnings, tax and benefit model, national accounts, social protection spending) and the OECD tax-benefit model (benefits in unemployment). Every figure is traceable to a dataset, edition and checksum listed with each run. Code and method: <a class="underline" href="{{ REPO_URL }}">{{ REPO_URL }}</a>.</p>{% endblock %}
+      <p class="mt-4">Data: Eurostat (labour force survey, job vacancies, minimum wages, earnings, tax and benefit model, national accounts, social protection spending, poverty thresholds, government deficit and debt), the OECD tax-benefit model (benefits in unemployment) and the European Commission's AMECO database (NAWRU). Every figure is traceable to a dataset, edition and checksum listed with each run. Code and method: <a class="underline" href="{{ REPO_URL }}">{{ REPO_URL }}</a>.</p>{% endblock %}

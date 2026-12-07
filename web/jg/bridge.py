@@ -69,7 +69,10 @@ def preview(params: JGParams) -> dict:
     """Run the engine and return its tables as rows without saving or storing
     anything: the live preview. ``execute`` keeps a run."""
     res = pipeline.run(params)
-    out = {name: _rows(res.tables[name]) for name in ("participants", "costs", "wages")}
+    out = {
+        name: _rows(res.tables[name])
+        for name in ("participants", "costs", "wages", "fiscal")
+    }
     out["manifest"] = res.manifest
     return out
 

@@ -8,6 +8,8 @@ groups:
   - Who could take a place
   - What it costs
   - Young people
+  - The fiscal rules
+  - Pay and poverty
 
 terms:
   - slug: job-guarantee
@@ -317,3 +319,94 @@ terms:
       name: ECB Economic Bulletin, Issue 5/2026, box on young people's employment
       detail: youth employment down 18.6% in ICT and 5.3% in professional services, Q1 2023 to Q1 2026
       url: https://www.ecb.europa.eu/press/economic-bulletin/focus/2026/html/ecb.ebbox202605_04~faa9ef5955.en.html
+
+  - slug: reference-values
+    term: Deficit and debt reference values
+    group: The fiscal rules
+    definition: >-
+      The EU Treaty's thresholds: a government deficit of 3% of GDP and
+      government debt of 60% of GDP. A deficit above 3% that is not small and
+      temporary can open an excessive deficit procedure.
+    why: >-
+      They are the figures every budget debate in the EU returns to, so the
+      net cost is shown beside the latest deficit.
+    caveat: >-
+      Adding a first-year net cost to last year's deficit is a sum for
+      comparison, not a forecast: budgets, growth and the cost itself change.
+    source:
+      name: Protocol (No 12) on the excessive deficit procedure
+      detail: Article 1
+      url: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:12016E/PRO/12
+
+  - slug: net-expenditure
+    term: Net expenditure
+    group: The fiscal rules
+    definition: >-
+      Since 2024 the rules' yearly measure: government spending less
+      interest, discretionary tax changes, EU-funded programmes and the
+      cyclical part of unemployment benefits. Each state agrees a path for
+      it in a medium-term plan.
+    why: >-
+      Tax coming back does not reduce net expenditure, so a Job Guarantee
+      counts close to its gross cost under this measure, even where its net
+      cost to the balance is much lower.
+    caveat: >-
+      Whether benefits no longer paid and employer contributions are netted
+      off is a judgement; the tool shows a range.
+    source:
+      name: Regulation (EU) 2024/1263
+      detail: Article 2(2)
+      url: https://eur-lex.europa.eu/eli/reg/2024/1263/oj
+
+  - slug: nawru
+    term: NAWRU
+    group: The fiscal rules
+    definition: >-
+      The non-accelerating wage rate of unemployment: the unemployment rate
+      the Commission's common method estimates is consistent with stable
+      wage growth. It feeds the estimates of potential output and the
+      structural balance.
+    why: >-
+      It is the number of people the rules' own method treats as needing to
+      stay unemployed to keep wages stable. A Job Guarantee proposes a pool
+      of people in paid public work as that buffer instead.
+    caveat: >-
+      An estimate, revised often, and later years in AMECO are forecasts.
+      Shown as people by multiplying the rate by AMECO's labour force.
+    source:
+      name: European Commission, AMECO database
+      detail: ZNAWRU and NLTN, chapter 1
+      url: https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en
+
+  - slug: defence-escape-clause
+    term: National escape clause for defence
+    group: The fiscal rules
+    definition: >-
+      Activated by the Council at a state's request from 2025: higher
+      defence spending may take net expenditure above its agreed path by up
+      to 1.5% of GDP a year until 2028.
+    why: >-
+      It shows the rules can make room for a spending priority, beside a Job
+      Guarantee that would need room of a similar size.
+    source:
+      name: Council of the EU, national escape clause for defence spending
+      detail: Council recommendations of 2025
+      url: https://www.consilium.europa.eu/en/press/press-releases/
+
+  - slug: poverty-line
+    term: Poverty line
+    group: Pay and poverty
+    definition: >-
+      Eurostat's at-risk-of-poverty threshold: 60% of the median equivalised
+      disposable income in each state. The tool uses the line for a single
+      adult.
+    why: >-
+      It tests whether a full-time place pays enough to keep one person out
+      of poverty.
+    caveat: >-
+      Households with children or a second adult without income need more,
+      and some benefits continue in work; neither is counted here.
+    source:
+      name: Eurostat, At-risk-of-poverty thresholds (ilc_li01)
+      detail: single person, 60% of median equivalised income
+      url: https://ec.europa.eu/eurostat/databrowser/view/ilc_li01/default/table

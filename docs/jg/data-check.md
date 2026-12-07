@@ -27,6 +27,9 @@ Low reliability counts the member states whose value Eurostat flags `u`. The mod
 | `lfsa_ugadra` | Long-term unemployed receiving a benefit | 2025 | 17 | BG, CY, CZ, EE, HR, LU, LV, MT, PL, SI | 1 |
 | `lfsa_ugadra` | Long-term unemployed not receiving a benefit | 2025 | 27 | none | 2 |
 | `oecd_nrr` | OECD net replacement rate, 24 months | 2025 | 25 | DK, NL | 0 |
+| `gov_10dd_edpt1` | Government debt | 2025 | 27 | none | 0 |
+| `ameco` | NAWRU (AMECO) | 2028 | 27 | none | 0 |
+| `ilc_li01` | Poverty line, single adult | 2025 | 27 | none | 0 |
 
 ## Sums against Eurostat's aggregates, 2025
 

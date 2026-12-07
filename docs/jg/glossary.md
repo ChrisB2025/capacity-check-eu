@@ -178,6 +178,58 @@ Information and communication, and professional, scientific and technical servic
 
 *Source.* [ECB Economic Bulletin, Issue 5/2026, box on young people's employment](https://www.ecb.europa.eu/press/economic-bulletin/focus/2026/html/ecb.ebbox202605_04~faa9ef5955.en.html): youth employment down 18.6% in ICT and 5.3% in professional services, Q1 2023 to Q1 2026.
 
+## The fiscal rules
+
+### Deficit and debt reference values
+
+The EU Treaty's thresholds: a government deficit of 3% of GDP and government debt of 60% of GDP. A deficit above 3% that is not small and temporary can open an excessive deficit procedure.
+
+*Why it matters.* They are the figures every budget debate in the EU returns to, so the net cost is shown beside the latest deficit.
+
+*Limit.* Adding a first-year net cost to last year's deficit is a sum for comparison, not a forecast: budgets, growth and the cost itself change.
+
+*Source.* [Protocol (No 12) on the excessive deficit procedure](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:12016E/PRO/12): Article 1.
+
+### Net expenditure
+
+Since 2024 the rules' yearly measure: government spending less interest, discretionary tax changes, EU-funded programmes and the cyclical part of unemployment benefits. Each state agrees a path for it in a medium-term plan.
+
+*Why it matters.* Tax coming back does not reduce net expenditure, so a Job Guarantee counts close to its gross cost under this measure, even where its net cost to the balance is much lower.
+
+*Limit.* Whether benefits no longer paid and employer contributions are netted off is a judgement; the tool shows a range.
+
+*Source.* [Regulation (EU) 2024/1263](https://eur-lex.europa.eu/eli/reg/2024/1263/oj): Article 2(2).
+
+### NAWRU
+
+The non-accelerating wage rate of unemployment: the unemployment rate the Commission's common method estimates is consistent with stable wage growth. It feeds the estimates of potential output and the structural balance.
+
+*Why it matters.* It is the number of people the rules' own method treats as needing to stay unemployed to keep wages stable. A Job Guarantee proposes a pool of people in paid public work as that buffer instead.
+
+*Limit.* An estimate, revised often, and later years in AMECO are forecasts. Shown as people by multiplying the rate by AMECO's labour force.
+
+*Source.* [European Commission, AMECO database](https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en): ZNAWRU and NLTN, chapter 1.
+
+### National escape clause for defence
+
+Activated by the Council at a state's request from 2025: higher defence spending may take net expenditure above its agreed path by up to 1.5% of GDP a year until 2028.
+
+*Why it matters.* It shows the rules can make room for a spending priority, beside a Job Guarantee that would need room of a similar size.
+
+*Source.* [Council of the EU, national escape clause for defence spending](https://www.consilium.europa.eu/en/press/press-releases/): Council recommendations of 2025.
+
+## Pay and poverty
+
+### Poverty line
+
+Eurostat's at-risk-of-poverty threshold: 60% of the median equivalised disposable income in each state. The tool uses the line for a single adult.
+
+*Why it matters.* It tests whether a full-time place pays enough to keep one person out of poverty.
+
+*Limit.* Households with children or a second adult without income need more, and some benefits continue in work; neither is counted here.
+
+*Source.* [Eurostat, At-risk-of-poverty thresholds (ilc_li01)](https://ec.europa.eu/eurostat/databrowser/view/ilc_li01/default/table): single person, 60% of median equivalised income.
+
 ## What the figures do not claim
 
 - It counts the people who could take a place from the labour force survey. It does not know how many would, which is why it shows three presets and the source of every rate.

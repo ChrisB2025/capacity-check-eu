@@ -65,6 +65,32 @@
   <p class="mt-2 text-xs text-stone-500">Previous net pay at two thirds of the average wage: &euro;{{ cost.prev_net_pay|num }} a year. The long-term unemployed are costed at {{ cost.ltu_months|num }} months out of work on average.{% if cost.cost_notes %} Notes: {{ cost.cost_notes }}.{% endif %}</p>
 </section>
 {% endif %}
+{% if fiscal %}
+<section class="mt-8 max-w-3xl">
+  <h2 class="text-lg font-semibold">Beside the EU fiscal rules</h2>
+  <p class="mt-1 text-sm text-stone-700">{{ fiscal.rules_wording }}</p>
+  <dl class="mt-3 grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
+    <dt class="text-stone-600">Balance, {{ fiscal.fiscal_year|floatformat:0 }} {% jg_term "reference-values" "" %}</dt><dd class="text-right tabular-nums">{{ fiscal.deficit_pct_gdp|balance }} of GDP</dd>
+    <dt class="text-stone-600">With this run's net cost added</dt><dd class="text-right tabular-nums font-medium">{{ fiscal.deficit_with_jg_pct_gdp|balance }} of GDP</dd>
+    <dt class="text-stone-600">Debt</dt><dd class="text-right tabular-nums">{{ fiscal.debt_pct_gdp|pct }} of GDP</dd>
+    <dt class="text-stone-600">Excessive deficit procedure</dt><dd class="text-right">{% if fiscal.edp %}Yes, since {{ fiscal.edp_opened }}{% else %}No{% endif %}</dd>
+    <dt class="text-stone-600">Net expenditure counted {% jg_term "net-expenditure" "" %}</dt><dd class="text-right tabular-nums">{{ fiscal.net_expenditure_lower_pct_gdp|pct:2 }} to {{ fiscal.net_expenditure_upper_pct_gdp|pct:2 }} of GDP</dd>
+    <dt class="text-stone-600">Defence escape clause {% jg_term "defence-escape-clause" "" %}</dt><dd class="text-right">{% if fiscal.defence_clause %}Active: up to {{ fiscal.defence_clause_max_pct_gdp|pct:1 }} of GDP a year for defence{% else %}Not active{% endif %}</dd>
+    <dt class="text-stone-600">NAWRU, {{ fiscal.nawru_year|floatformat:0 }} {% jg_term "nawru" "" %}</dt><dd class="text-right tabular-nums">{{ fiscal.nawru_rate|pct:1 }} ({{ fiscal.nawru_persons|hundreds }} people); unemployment {{ fiscal.unemployment_rate_ameco|pct:1 }}</dd>
+    <dt class="text-stone-600">Long-term unemployed</dt><dd class="text-right tabular-nums">{{ fiscal.long_term_unemployed|hundreds }}</dd>
+  </dl>
+  <p class="mt-2 text-xs text-stone-500">The balance with the net cost added is a sum to set the cost beside the 3% reference value, not a forecast. The NAWRU is the unemployment rate the Commission's method treats as consistent with stable wage growth; a Job Guarantee offers the people it counts a place instead.</p>
+  <h3 class="mt-5 text-sm font-semibold">Pay and the poverty line {% jg_term "poverty-line" "" %}</h3>
+  <p class="mt-1 text-sm text-stone-700">Net pay in a place: &euro;{{ fiscal.net_pay_annual|num }} a year, {{ fiscal.net_pay_to_poverty_line|pct }} of the poverty line for a single adult (&euro;{{ fiscal.poverty_line|num }}, survey {{ fiscal.poverty_line_year|floatformat:0 }}).{% if fiscal.net_pay_to_poverty_line < 1 %} The wage alone would leave a single adult below the line.{% endif %}</p>
+</section>
+{% endif %}
+{% if schemes %}
+<section class="mt-8 max-w-3xl">
+  <h2 class="text-lg font-semibold">Schemes in {{ c.name }}</h2>
+  <div class="mt-3 space-y-4">{% for s in schemes %}{% include "jg/_scheme.html" %}{% endfor %}</div>
+  <p class="mt-2 text-sm"><a class="underline" href="{% url 'jg:evidence' %}">Every scheme and EU precedent</a></p>
+</section>
+{% endif %}
 {% if who %}
 <section class="mt-8 max-w-3xl">
   <h2 class="text-lg font-semibold">Who would take part</h2>

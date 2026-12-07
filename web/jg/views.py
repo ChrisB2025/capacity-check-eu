@@ -9,7 +9,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from engine.jg import assumptions, participants
+from engine.jg import assumptions, evidence, fiscal, participants
 from engine.jg import text as jg_text
 from engine.jg.params import (
     GROUP_LABELS,
@@ -27,7 +27,16 @@ from web.jg.models import JGRow, JGRun
 
 AGGREGATES = ("EU27_2020", "EA21")
 PRESETS = ("low", "mid", "high")
-CSV_TABLES = ("participants", "groups", "costs", "wages", "who", "youth", "assumptions")
+CSV_TABLES = (
+    "participants",
+    "groups",
+    "costs",
+    "wages",
+    "fiscal",
+    "who",
+    "youth",
+    "assumptions",
+)
 SORTS = ("places_share_elf", "places", "slack_per_vacancy", "net_pct_gdp", "name")
 
 
@@ -94,6 +103,7 @@ def overview(request):
                 "run": run,
                 "eu": _row(run, "participants", "EU27_2020"),
                 "cost": _row(run, "costs", "EU27_2020"),
+                "fiscal": _row(run, "fiscal", "EU27_2020"),
             }
         )
     return render(
@@ -121,8 +131,14 @@ def run_detail(request, run_id):
     run = get_object_or_404(JGRun, run_id=run_id)
     costs = {r["country"]: r for r in _rows(run, "costs")}
     wages = {r["country"]: r for r in _rows(run, "wages")}
+    rules = {r["country"]: r for r in _rows(run, "fiscal")}
     part = [
-        {**r, "cost": costs.get(r["country"]), "wage": wages.get(r["country"])}
+        {
+            **r,
+            "cost": costs.get(r["country"]),
+            "wage": wages.get(r["country"]),
+            "fiscal": rules.get(r["country"]),
+        }
         for r in _rows(run, "participants")
     ]
     for r in part:
@@ -167,6 +183,8 @@ def run_detail(request, run_id):
             "sort": order,
             "csv_tables": CSV_TABLES,
             "group_labels": GROUP_LABELS,
+            "has_fiscal": bool(rules),
+            "rules_meta": fiscal.rules(),
         },
     )
 
@@ -195,6 +213,10 @@ def country(request, run_id, country):
             "youth": youth.data if youth else None,
             "cost": cost,
             "wage": _row(run, "wages", country),
+            "fiscal": _row(run, "fiscal", country),
+            "rules_meta": fiscal.rules(),
+            "schemes": evidence.for_country(country),
+            "evidence_meta": evidence.meta(),
             "benefit_groups": (
                 [
                     (
@@ -248,6 +270,20 @@ def assumption_list(request):
 
 
 @jg_required
+def evidence_page(request):
+    """European schemes and EU instruments, from engine/jg/evidence.yaml."""
+    return render(
+        request,
+        "jg/evidence.html",
+        {
+            "schemes": evidence.schemes(),
+            "precedents": evidence.precedents(),
+            "meta": evidence.meta(),
+        },
+    )
+
+
+@jg_required
 def glossary(request):
     groups = [
         {"name": g, "terms": [t for t in jg_text.glossary() if t["group"] == g]}
@@ -270,8 +306,14 @@ def _live_context(params: JGParams) -> dict:
     out = bridge.preview(params)
     costs = {r["country"]: r for r in out["costs"]}
     wages = {r["country"]: r for r in out["wages"]}
+    rules = {r["country"]: r for r in out["fiscal"]}
     rows = [
-        {**r, "cost": costs.get(r["country"]), "wage": wages.get(r["country"])}
+        {
+            **r,
+            "cost": costs.get(r["country"]),
+            "wage": wages.get(r["country"]),
+            "fiscal": rules.get(r["country"]),
+        }
         for r in out["participants"]
     ]
     m = out["manifest"]
