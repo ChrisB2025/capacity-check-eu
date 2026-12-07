@@ -1,0 +1,35 @@
+# Member states as the Job Guarantee modeller names and groups them.
+# euro: member of the euro area on 1 January 2026 (Bulgaria joined then, so
+# Eurostat's euro area aggregate is EA21). Non-euro states keep their own
+# currency and central bank; the fiscal rules apply to all 27.
+aggregates:
+  EU27_2020: European Union (27)
+  EA21: Euro area (21)
+states:
+  AT: {name: Austria, euro: true}
+  BE: {name: Belgium, euro: true}
+  BG: {name: Bulgaria, euro: true, euro_since: 2026}
+  CY: {name: Cyprus, euro: true}
+  CZ: {name: Czechia, euro: false, currency: CZK}
+  DE: {name: Germany, euro: true}
+  DK: {name: Denmark, euro: false, currency: DKK}
+  EE: {name: Estonia, euro: true}
+  EL: {name: Greece, euro: true}
+  ES: {name: Spain, euro: true}
+  FI: {name: Finland, euro: true}
+  FR: {name: France, euro: true}
+  HR: {name: Croatia, euro: true, euro_since: 2023}
+  HU: {name: Hungary, euro: false, currency: HUF}
+  IE: {name: Ireland, euro: true}
+  IT: {name: Italy, euro: true}
+  LT: {name: Lithuania, euro: true}
+  LU: {name: Luxembourg, euro: true}
+  LV: {name: Latvia, euro: true}
+  MT: {name: Malta, euro: true}
+  NL: {name: Netherlands, euro: true}
+  PL: {name: Poland, euro: false, currency: PLN}
+  PT: {name: Portugal, euro: true}
+  RO: {name: Romania, euro: false, currency: RON}
+  SE: {name: Sweden, euro: false, currency: SEK}
+  SI: {name: Slovenia, euro: true}
+  SK: {name: Slovakia, euro: true}

@@ -1,0 +1,4 @@
+{% load jg_explain %}{% if run.provisional %}<div class="panel-limit mb-6 text-sm text-stone-800">
+  <p class="font-medium">{% jg_provisional_note %}</p>
+  {% if run.manifest.provisional_reasons %}<p class="mt-1">Why: {{ run.manifest.provisional_reasons|join:"; " }}.</p>{% endif %}
+</div>{% endif %}

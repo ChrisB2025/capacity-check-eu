@@ -1,0 +1,60 @@
+{
+ "run_id": "cf7369be6b98",
+ "provisional": true,
+ "params": {
+  "year": 2025,
+  "uptake": "custom",
+  "ltu_months": 12,
+  "rates": [
+   [
+    "une_12plus",
+    0.8
+   ],
+   [
+    "uemp_pt",
+    0.25
+   ],
+   [
+    "nseek_avl",
+    0.3
+   ]
+  ],
+  "countries": [
+   "AT",
+   "BE",
+   "BG",
+   "CY",
+   "CZ",
+   "DE",
+   "DK",
+   "EE",
+   "EL",
+   "ES",
+   "FI",
+   "FR",
+   "HR",
+   "HU",
+   "IE",
+   "IT",
+   "LT",
+   "LU",
+   "LV",
+   "MT",
+   "NL",
+   "PL",
+   "PT",
+   "RO",
+   "SE",
+   "SI",
+   "SK"
+  ]
+ },
+ "rates": {
+  "une_12plus": 0.8,
+  "une_6_11": 0.5,
+  "une_lt6": 0.0,
+  "uemp_pt": 0.25,
+  "nseek_avl": 0.3,
+  "seek_navl": 0.5
+ }
+}

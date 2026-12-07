@@ -1,0 +1,47 @@
+{
+ "run_id": "b38c6dea7c85",
+ "provisional": true,
+ "params": {
+  "year": 2025,
+  "uptake": "mid",
+  "ltu_months": 12,
+  "rates": [],
+  "countries": [
+   "AT",
+   "BE",
+   "BG",
+   "CY",
+   "CZ",
+   "DE",
+   "DK",
+   "EE",
+   "EL",
+   "ES",
+   "FI",
+   "FR",
+   "HR",
+   "HU",
+   "IE",
+   "IT",
+   "LT",
+   "LU",
+   "LV",
+   "MT",
+   "NL",
+   "PL",
+   "PT",
+   "RO",
+   "SE",
+   "SI",
+   "SK"
+  ]
+ },
+ "rates": {
+  "une_12plus": 1.0,
+  "une_6_11": 0.5,
+  "une_lt6": 0.0,
+  "uemp_pt": 0.5,
+  "nseek_avl": 0.5,
+  "seek_navl": 0.5
+ }
+}

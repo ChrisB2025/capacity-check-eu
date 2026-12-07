@@ -54,15 +54,33 @@ def last_update(code: str, sess=None) -> str:
 
 
 def fetch(
-    key: str, code: str, *, sdmx_key: str = "", params=None, force=False
+    key: str,
+    code: str,
+    *,
+    sdmx_key: str = "",
+    params=None,
+    force=False,
+    dataset: str | None = None,
 ) -> RawFile:
-    """Download a whole dataset (or a key slice) as gzipped SDMX-CSV."""
+    """Download a whole dataset (or a key slice) as gzipped SDMX-CSV.
+
+    ``dataset`` names the raw file when it differs from the Eurostat code: a
+    second slice of a dataset another loader already holds needs its own
+    name, or each would find and reuse the other's file.
+    """
     sess = http_session()
     edition = f"upd{last_update(code, sess)}"
     query = {"format": "SDMX-CSV", "compressed": "true", **(params or {})}
     url = f"{API}/data/{code}/{sdmx_key}" if sdmx_key else f"{API}/data/{code}"
     return download(
-        key, url, code, edition, "csv.gz", params=query, sess=sess, force=force
+        key,
+        url,
+        dataset or code,
+        edition,
+        "csv.gz",
+        params=query,
+        sess=sess,
+        force=force,
     )
 
 

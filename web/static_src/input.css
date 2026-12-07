@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @source "../results/templates";
 @source "../results/views.py";
+@source "../jg/templates";
+@source "../jg/views.py";
+@source "../jg/templatetags";
 
 @layer components {
   .rating { @apply inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium; }
@@ -39,6 +42,11 @@
   .lvl-local { @apply bg-violet-100 text-violet-900; }
   .lvl-none { @apply bg-stone-200 text-stone-700; }
   .risk-label { @apply rounded border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800; }
+  /* Job Guarantee section: data quality grades. */
+  .dq { @apply inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium; }
+  .dq-good { @apply bg-emerald-100 text-emerald-900; }
+  .dq-limited { @apply bg-amber-100 text-amber-900; }
+  .dq-poor { @apply bg-red-100 text-red-900; }
   .map-state:hover { stroke: #1c1917; stroke-width: 1.5; }
 
   /* Front page. Steps reveal as they scroll into view; without JavaScript or

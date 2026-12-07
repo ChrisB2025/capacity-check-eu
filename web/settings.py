@@ -39,6 +39,11 @@ CSRF_TRUSTED_ORIGINS = [
 # visible without logging in and no new run can be started by anyone.
 PUBLIC_READ_ONLY = os.environ.get("PUBLIC_READ_ONLY", "").lower() in ("1", "true")
 
+# The Job Guarantee section (web/jg): "off" (default, the section does not
+# exist), "staff" (staff accounts only) or "login" (anyone signed in). It
+# checks this itself, so public read-only mode does not open it.
+JG_ACCESS = os.environ.get("JG_ACCESS", "off").strip().lower()
+
 # Sign-in handed over from the MML EU Workspace (web/results/sso.py). Empty
 # secret: /sso/ is closed. The secret matches LABS_SHARED_SECRET on mml-eu.
 SSO_SHARED_SECRET = os.environ.get("SSO_SHARED_SECRET", "")
@@ -56,6 +61,7 @@ INSTALLED_APPS = [
     "django_htmx",
     "web.cdm",
     "web.results",
+    "web.jg",
 ]
 
 MIDDLEWARE = [
@@ -85,6 +91,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "web.results.context.site",
+                "web.jg.access.context",
             ],
         },
     },

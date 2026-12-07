@@ -1,0 +1,15 @@
+from django.urls import path
+
+from web.jg import views
+
+app_name = "jg"
+
+urlpatterns = [
+    path("", views.overview, name="overview"),
+    path("start/", views.start, name="start"),
+    path("run/<str:run_id>/", views.run_detail, name="run"),
+    path("run/<str:run_id>/country/<str:country>/", views.country, name="country"),
+    path("run/<str:run_id>/csv/<str:table>.csv", views.csv, name="csv"),
+    path("assumptions/", views.assumption_list, name="assumptions"),
+    path("glossary/", views.glossary, name="glossary"),
+]

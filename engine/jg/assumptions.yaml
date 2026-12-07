@@ -1,0 +1,129 @@
+# Every judgement the Job Guarantee modeller makes, as a named assumption.
+#
+# A run is provisional while any assumption it uses has no valid sign-off in
+# signoffs.yaml. A sign-off records who reviewed the assumption, when, and a
+# fingerprint of its label, value, unit and description: change any of them
+# and the sign-off lapses until someone reviews it again. Sign off with
+#   python -m engine jg signoff <key> --by "Name, organisation" --on YYYY-MM-DD
+#
+# kind: number (one value), table (one value per group, option or state),
+# method (a rule stated in words). Sources must be links a reader can open.
+#
+# Groups of people (exclusive, so nobody is counted twice):
+#   une_12plus  unemployed for 12 months or more (Eurostat's long-term unemployed)
+#   une_6_11    unemployed for 6 to 11 months
+#   une_lt6     unemployed for less than 6 months
+#   uemp_pt     part-time workers who want and are available for more hours
+#   nseek_avl   available to work but not seeking (includes discouraged workers)
+#   seek_navl   seeking work but not available within two weeks
+
+assumptions:
+  - key: uptake_low
+    group: Who takes a place
+    label: Low uptake
+    kind: table
+    unit: share of each group taking a full-time place
+    value: {une_12plus: 1.0, une_6_11: 0.0, une_lt6: 0.0, uemp_pt: 0.0, nseek_avl: 0.0, seek_navl: 0.0}
+    description: >-
+      Everyone unemployed for a year or more takes a place, and nobody else.
+      A year is Eurostat's definition of long-term unemployment and the
+      eligibility rule of both European pilots: France's Territoires zero
+      chomeur de longue duree and Austria's Marienthal job guarantee. The
+      MMTUK paper's low case uses six months; choose "6 months" to compare.
+      Counting every long-term unemployed person as a participant is the top
+      of the plausible range for this group, so "low" is low in who is
+      eligible, not in how many of them join.
+    source:
+      name: MMTUK, A counter-inflationary Job Guarantee for the United Kingdom (February 2026)
+      url: https://mmtuk.pages.dev/Research/Job_Guarantee/20260222-A_counter-inflationary_job_guarantee_for_the_UK-v1.pdf
+      detail: section 9.1 and Table 9, low-uptake scenario
+    set_by: Engine default, 7 Dec 2026
+
+  - key: uptake_mid
+    group: Who takes a place
+    label: Middle uptake
+    kind: table
+    unit: share of each group taking a full-time place
+    value: {une_12plus: 1.0, une_6_11: 0.5, une_lt6: 0.0, uemp_pt: 0.5, nseek_avl: 0.5, seek_navl: 0.5}
+    description: >-
+      Halfway between low and high for every group. This is a point in the
+      range for reading, not an estimate of likely uptake: no European
+      programme has yet been open to all of these groups at once.
+    source:
+      name: MMTUK, A counter-inflationary Job Guarantee for the United Kingdom (February 2026)
+      url: https://mmtuk.pages.dev/Research/Job_Guarantee/20260222-A_counter-inflationary_job_guarantee_for_the_UK-v1.pdf
+      detail: section 9.1, the range between the low and high scenarios
+    set_by: Engine default, 7 Dec 2026
+
+  - key: uptake_high
+    group: Who takes a place
+    label: High uptake
+    kind: table
+    unit: share of each group taking a full-time place
+    value: {une_12plus: 1.0, une_6_11: 1.0, une_lt6: 0.0, uemp_pt: 1.0, nseek_avl: 1.0, seek_navl: 1.0}
+    description: >-
+      Everyone unemployed for six months or more, every part-time worker who
+      wants more hours (counted as the extra hours, not a whole place), and
+      everyone available but not seeking or seeking but not yet available.
+      This follows the MMTUK high case, which adds hidden unemployment,
+      discouraged workers and underemployment to the long-term unemployed.
+      The unemployed for less than six months are left out in every preset:
+      most of them find work without help, and the custom setting can add
+      them.
+    source:
+      name: Eurostat, Labour market slack (lfsi_sla_a)
+      url: https://ec.europa.eu/eurostat/statistics-explained/index.php/Labour_market_slack_-_employment_supply_and_demand_mismatch
+      detail: definitions of the four groups that make up labour market slack
+    set_by: Engine default, 7 Dec 2026
+
+  - key: underemployed_fte
+    group: Who takes a place
+    label: Places for part-time workers who want more hours
+    kind: method
+    unit: full-time equivalent places per person
+    value: (usual full-time hours minus usual part-time hours) divided by usual full-time hours, per member state
+    description: >-
+      A part-time worker who wants more hours keeps their job and takes the
+      rest of a full-time week in the programme. Eurostat does not publish
+      how many extra hours they want, so the gap between the state's usual
+      full-time and part-time hours stands in for it. In 2025 this gives
+      about half a place per person across the EU; the MMTUK paper used 12
+      extra hours a week, about 0.3 of a place.
+    source:
+      name: Eurostat, Average number of usual weekly hours of work (lfsa_ewhun2)
+      url: https://ec.europa.eu/eurostat/databrowser/view/lfsa_ewhun2/default/table
+      detail: all industries, employed persons aged 15 and over, full-time and part-time
+    set_by: Engine default, 7 Dec 2026
+
+  - key: aggregates
+    group: Who takes a place
+    label: EU and euro area figures
+    kind: method
+    unit: persons
+    value: sum of the member states
+    description: >-
+      The EU and euro area rows add up the 27 or 21 member state figures, so
+      every total matches the rows beneath it. Eurostat's own aggregates
+      differ slightly, because some national cells are not published; the
+      data check compares the two.
+    source:
+      name: Eurostat, Labour market slack (lfsi_sla_a)
+      url: https://ec.europa.eu/eurostat/databrowser/view/lfsi_sla_a/default/table
+      detail: EU27_2020 and EA21 aggregates, used as a check only
+    set_by: Engine default, 7 Dec 2026
+
+  - key: vacancies
+    group: Who takes a place
+    label: Open jobs
+    kind: method
+    unit: job vacancies
+    value: mean of the four quarters of the year, industries B to S, firms of every size (firms with 10 or more employees where that is all a state publishes)
+    description: >-
+      People available for work per open job shows how far existing hiring
+      could absorb them. Vacancy counts are a floor: firms do not report
+      every opening, and Denmark publishes none for all industries.
+    source:
+      name: Eurostat, Job vacancy statistics (jvs_q_nace2)
+      url: https://ec.europa.eu/eurostat/databrowser/view/jvs_q_nace2/default/table
+      detail: JOBVAC, industries B to S, quarterly
+    set_by: Engine default, 7 Dec 2026

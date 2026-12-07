@@ -187,3 +187,25 @@ Chris asked for the tool to go to the Research working group with the tool, with
 - **Not built**: any new resource or data source. The next steps on the data page are options for the working group.
 - `docs/research-wg-briefing.md`: a one-page briefing with questions for the working group.
 
+
+## 7 December 2026: Job Guarantee modeller, stage 1 (who could take a place)
+
+Asked for by Chris: a tool that costs a Job Guarantee state by state, as a concrete alternative to universal basic income in the 2027 debate. Chris decided: the same app, as a separate tool; visible only to signed-in users until reviewed; full scope (costs, fiscal rules, supply chain, prices) in stages. The plan has eight stages; this is the first. Each entry below is a judgement call **for Chris to confirm**.
+
+**A separate tool, not a mode of the capacity check.** The capacity check rates industries for labour shortage and says it makes no claim about fiscal space or prices. The modeller does both, so it has its own pages (`/jg/`), label, "does not claim" list (`engine/text/jg_limits.yaml`), glossary (`engine/text/jg_glossary.yaml`), assumptions and stored runs (`JGRun`, `JGRow`). The capacity check's results, run ids and pages are unchanged: its fixed test set passes, and its pages render byte for byte as before while `JG_ACCESS` is off.
+
+**Access.** `JG_ACCESS` = `off` (default; the section 404s), `staff` or `login`. The section checks it itself, because public read-only mode lets every path through the site's login middleware. It stays `off` in production until stage 7.
+
+**Data.** `python -m engine fetch --group jg` writes `data/processed/jg_*.parquet` (19 files) and registers each raw file in `data/checksums.txt` and `docs/data-register.md`. A second slice of `nama_10_gdp` is saved under its own name so the capacity check's file, and so its run ids, do not change. Vacancy counts are read from the `jvs_q_nace2` file the capacity check already holds. Coverage and the sum check against Eurostat's aggregates: `docs/jg/data-check.md`.
+
+**Who is counted.** Six exclusive groups: unemployed 12 months or more, 6 to 11 months, under 6 months, part-time workers who want more hours, available but not seeking, seeking but not available. Part-timers count as the share of a full-time week they lack (full-time minus part-time usual hours, per state). Unemployed under 6 months get no place in any preset (frictional).
+
+**Uptake presets.** Low: everyone unemployed 12 months or more and no one else, Eurostat's long-term unemployment and the rule of both European pilots (Territoires zero chomeur de longue duree, Marienthal); "6 months" matches the MMTUK paper's low case. High: all of every group except the short-term unemployed. Middle: halfway. None is measured; the pages say so. EU27, 2025: about 4.2 million full-time places (1.8% of the extended labour force) low, 10.7 million middle, 17.1 million high.
+
+**Who they are.** Under 25, under 30 and with a degree are each worked out on their own from Eurostat's splits of each group, because Eurostat does not publish age, education and duration together. The ECB Economic Bulletin 5/2026 box is the citation for young people and AI, in place of the Cembalest interview, which is not yet checked against its transcript.
+
+**Data quality.** Each state is graded with the capacity check's `rating.quality`: the share of its places resting on cells Eurostat flags `u`, plus a note for any counted group not published (Malta and Romania: seeking but not available). Low-reliability values are kept and shown.
+
+**Assumptions and review.** `engine/jg/assumptions.yaml` with a source for each; reviews in `engine/jg/signoffs.yaml`, written by `python -m engine jg signoff`. A review covers the exact label, value, unit and wording, and lapses if any changes. Every run is provisional until each assumption it uses has a current review. No reviewer is named yet: an open item for Chris (the MMTUK paper's authors are the obvious first ask).
+
+**Fixed test set.** `python -m engine jg testset` writes `tests/fixtures/expected_jg/`; `tests/test_jg.py` reruns the five cases. The run id is not compared there, because recording a review changes it without changing a figure.
